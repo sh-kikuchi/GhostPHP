@@ -4,11 +4,15 @@ namespace app\aura;
 
 use PDO;
 use app\aura\database\DataBaseConnect;
+use app\aura\database\QueryBuilder;
 
 /**
  * Class Repository
- * 
+ *
  * Provides generic CRUD operations for database entities.
+ *
+ * SQL is built by QueryBuilder. The CRUD methods here are shortcuts for the
+ * most common queries; use builder() in a subclass for anything else.
  */
 class Repository {
     /**
@@ -54,73 +58,61 @@ class Repository {
     }
 
     /**
-     * Validates column names using a whitelist approach.
+     * Start a query builder for this repository's table.
      *
-     * @param array $columns The column names to validate.
-     * @throws \InvalidArgumentException If a column name contains invalid characters.
+     * Uses the same PDO instance, so Service transactions apply.
+     *
+     * e.g. $this->builder()->where('user_id', 1)->orderBy('id', 'desc')->limit(10)->get();
+     *
+     * @return QueryBuilder
      */
-    private function assertValidColumns(array $columns): void {
-        foreach ($columns as $column) {
-            if (!preg_match('/^[a-zA-Z0-9_]+$/', (string)$column)) {
-                throw new \InvalidArgumentException("Invalid column name.");
-            }
-        }
+    protected function builder(): QueryBuilder {
+        return new QueryBuilder($this->pdo, $this->table);
     }
 
     /**
      * Find a record by ID.
-     * 
+     *
      * @param mixed $id The ID of the record.
      * @return array|null The record data or null if not found.
      */
     public function findById(mixed $id): ?array {
-        $stmt = $this->pdo->prepare("SELECT * FROM `{$this->table}` WHERE id = ?");
-        $stmt->execute([$id]);
-        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+        return $this->builder()->where('id', $id)->first();
     }
 
     /**
      * Retrieve all records from the table.
-     * 
+     *
      * @return array List of all records.
      */
     public function findAll(): array {
-        $stmt = $this->pdo->prepare("SELECT * FROM `{$this->table}`");
-        $stmt->execute();
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return $this->builder()->get();
     }
 
     /**
      * Create a new record in the database.
-     * 
+     *
      * @param array $data The data to insert (associative array).
-     * @return bool True on success, false on failure.
-     * @throws \InvalidArgumentException If a column name contains invalid characters.
+     * @return bool True on success.
+     * @throws \InvalidArgumentException If $data is empty or a column name contains invalid characters.
+     * @throws \PDOException If the statement fails.
      */
     public function create(array $data): bool {
-        $this->assertValidColumns(array_keys($data));
-        $columns = implode(", ", array_map(fn($col) => "`$col`", array_keys($data)));
-        $placeholders = implode(", ", array_fill(0, count($data), "?"));
-        $sql = "INSERT INTO `{$this->table}` ({$columns}) VALUES ({$placeholders})";
-        $stmt = $this->pdo->prepare($sql);
-        return $stmt->execute(array_values($data));
+        return $this->builder()->insert($data);
     }
 
     /**
      * Update a record in the database.
-     * 
+     *
      * @param mixed $id The ID of the record to update.
      * @param array $data The data to update (associative array).
-     * @return bool True on success, false on failure.
-     * @throws \InvalidArgumentException If a column name contains invalid characters.
+     * @return bool True on success (failures throw a PDOException).
+     * @throws \InvalidArgumentException If $data is empty or a column name contains invalid characters.
+     * @throws \PDOException If the statement fails.
      */
     public function update(mixed $id, array $data): bool {
-        $this->assertValidColumns(array_keys($data));
-        $setClause = implode(", ", array_map(fn($key) => "`$key` = ?", array_keys($data)));
-        $sql = "UPDATE `{$this->table}` SET {$setClause} WHERE id = ?";
-        $stmt = $this->pdo->prepare($sql);
-
-        return $stmt->execute([...array_values($data), $id]);
+        $this->builder()->where('id', $id)->update($data);
+        return true;
     }
 
     /**
@@ -140,31 +132,26 @@ class Repository {
 
     /**
      * Delete a record from the database.
-     * 
+     *
      * @param mixed $id The ID of the record to delete.
-     * @return bool True on success, false on failure.
+     * @return bool True on success (failures throw a PDOException).
+     * @throws \PDOException If the statement fails.
      */
     public function delete(mixed $id): bool {
-        $sql = "DELETE FROM `{$this->table}` WHERE id = ?";
-        $stmt = $this->pdo->prepare($sql);
-        return $stmt->execute([$id]);
+        $this->builder()->where('id', $id)->delete();
+        return true;
     }
 
     /**
      * Find a record by arbitrary column.
-     * 
+     *
      * @param string $column The column name.
      * @param mixed $value The value to match.
      * @return array|null The record data or null if not found.
-     * @throws \InvalidArgumentException If the column name contains invalid characters.
+     * @throws \InvalidArgumentException If the column name contains invalid characters, or the value is null.
      */
     public function findByColumn(string $column, $value): ?array {
-        if (!preg_match('/^[a-zA-Z0-9_]+$/', $column)) {
-            throw new \InvalidArgumentException("Invalid column name.");
-        }
-        $stmt = $this->pdo->prepare("SELECT * FROM `{$this->table}` WHERE `{$column}` = ? LIMIT 1");
-        $stmt->execute([$value]);
-        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+        return $this->builder()->where($column, $value)->first();
     }
 
     /**
@@ -196,28 +183,7 @@ class Repository {
      * @throws \PDOException If the statement fails.
      */
     public function bulkInsert(array $rows): bool {
-        if (empty($rows)) {
-            return false;
-        }
-
-        $rows = array_values($rows);
-        $keys = array_keys($rows[0]);
-        $this->assertValidColumns($keys);
-
-        $columns = implode(", ", array_map(fn($col) => "`$col`", $keys));
-        $rowPlaceholder = "(" . implode(", ", array_fill(0, count($keys), "?")) . ")";
-        $params = [];
-        foreach ($rows as $row) {
-            if (array_keys($row) !== $keys) {
-                throw new \InvalidArgumentException("All rows must have the same columns in the same order.");
-            }
-            array_push($params, ...array_values($row));
-        }
-        $sql = "INSERT INTO `{$this->table}` ({$columns}) VALUES "
-            . implode(", ", array_fill(0, count($rows), $rowPlaceholder));
-
-        $stmt = $this->pdo->prepare($sql);
-        return $stmt->execute($params);
+        return $this->builder()->insertMany($rows);
     }
 
     /**
