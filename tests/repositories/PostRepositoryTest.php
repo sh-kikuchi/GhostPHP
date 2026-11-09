@@ -66,7 +66,7 @@ class PostRepositoryTest extends TestCase {
         $this->pdo
             ->expects($this->once())
             ->method('prepare')
-            ->with('SELECT * FROM `posts` WHERE id = ?')
+            ->with('SELECT * FROM `posts` WHERE `id` = ? LIMIT 1 OFFSET 0')
             ->willReturn($this->statement);
 
         $this->statement
@@ -121,7 +121,7 @@ class PostRepositoryTest extends TestCase {
         $this->pdo
             ->expects($this->once())
             ->method('prepare')
-            ->with('UPDATE `posts` SET `title` = ?, `body` = ? WHERE id = ?')
+            ->with('UPDATE `posts` SET `title` = ?, `body` = ? WHERE `id` = ?')
             ->willReturn($this->statement);
 
         $this->statement
@@ -144,7 +144,7 @@ class PostRepositoryTest extends TestCase {
         $this->pdo
             ->expects($this->once())
             ->method('prepare')
-            ->with('DELETE FROM `posts` WHERE id = ?')
+            ->with('DELETE FROM `posts` WHERE `id` = ?')
             ->willReturn($this->statement);
 
         $this->statement

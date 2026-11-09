@@ -72,7 +72,7 @@ class UserRepositoryTest extends TestCase {
         $this->pdo
             ->expects($this->once())
             ->method('prepare')
-            ->with('SELECT * FROM `users` WHERE `email` = ? LIMIT 1')
+            ->with('SELECT * FROM `users` WHERE `email` = ? LIMIT 1 OFFSET 0')
             ->willReturn($this->statement);
 
         $this->statement
