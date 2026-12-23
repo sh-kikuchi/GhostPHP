@@ -21,23 +21,21 @@ class Session {
     /**
      * Session constructor.
      *
-     * Starts the session if needed, sets the expiry time,
-     * regenerates the session ID and clears the session when expired.
+     * Starts the session if needed. If it has expired, clears it and
+     * regenerates the session ID, then extends the expiry time.
      */
     public function __construct(){
         // check session status
         $this->isSessionStarted();
 
-        //set expiry time
-        $this->setSessionExpiry();
-
-        //generate session id
-        $this->regenerateSessionId();
-
-        //check session status
+        // Check the expiry before extending it; the reverse order would never expire
         if ($this->isSessionExpired()) {
-          $this->clear();
+            $this->clear();
+            $this->regenerateId();
         }
+
+        // extend the expiry time
+        $this->setSessionExpiry();
     }
 
     /**
@@ -119,17 +117,5 @@ class Session {
 
         //True if the session has expired, false otherwise.
         return $expiryTime !== 0 && $currentTime > $expiryTime;
-    }
-
-    /**
-     * Regenerates the session ID and refreshes the expiry time
-     * when the session has expired.
-     * @return void
-     */
-    private function regenerateSessionId(){
-      if ($this->isSessionExpired()){
-        $this->regenerateId();
-        $this->setSessionExpiry(); // update the session's expiration time if the one is  regenerated
-      }
     }
 }
