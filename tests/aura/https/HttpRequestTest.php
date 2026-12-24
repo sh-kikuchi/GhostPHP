@@ -66,4 +66,34 @@ class HttpRequestTest extends TestCase
         $this->assertSame(['title' => 'hello'], $body);
         $this->assertArrayNotHasKey('csrf_token', $body);
     }
+
+    public static function pathProvider(): array
+    {
+        return [
+            'subdirectory'            => ['/ghostphp/index.php', '/ghostphp/post/create', 'post/create'],
+            'subdirectory with query' => ['/ghostphp/index.php', '/ghostphp/post/update?id=3', 'post/update'],
+            'subdirectory top'        => ['/ghostphp/index.php', '/ghostphp/', ''],
+            'root'                    => ['/index.php', '/post/create', 'post/create'],
+            'root with query'         => ['/index.php', '/post/update?id=3', 'post/update'],
+            'root top'                => ['/index.php', '/', ''],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('pathProvider')]
+    public function test_get_path(string $script, string $uri, string $expected)
+    {
+        $_SERVER['SCRIPT_NAME'] = $script;
+        $_SERVER['REQUEST_URI'] = $uri;
+
+        $this->assertSame($expected, (new HttpRequest())->getPath());
+    }
+
+    public function test_route_has_a_single_leading_slash_at_root()
+    {
+        $_SERVER['SCRIPT_NAME'] = '/index.php';
+        $this->assertSame('/signin', route('signin'));
+
+        $_SERVER['SCRIPT_NAME'] = '/ghostphp/index.php';
+        $this->assertSame('/ghostphp/signin', route('signin'));
+    }
 }
