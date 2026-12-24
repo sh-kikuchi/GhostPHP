@@ -1,5 +1,7 @@
 <?php
 
+namespace app\aura\https;
+
 /**
  * Class Response
  *

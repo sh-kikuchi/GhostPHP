@@ -20,13 +20,28 @@ class HttpRequest {
     private ?array $parsedBody = null;
 
     /**
+     * Returns the directory the application is installed in, without a trailing slash.
+     *
+     * e.g. '/ghostphp' for a subdirectory, '' for the domain root.
+     *
+     * @return string
+     */
+    public static function basePath(): string {
+        // dirname() returns '/' (or '\\' on Windows) at the domain root
+        return rtrim(
+            str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])),
+            '/'
+        );
+    }
+
+    /**
      * Retrieves the request path from the URI.
      *
      * @return string The request path without query parameters.
      */
     public function getPath(): string {
         preg_match(
-            '|' . dirname($_SERVER['SCRIPT_NAME']) . '/([\w%/]*)|',
+            '|^' . preg_quote(self::basePath(), '|') . '/([\w%/]*)|',
             $_SERVER['REQUEST_URI'],
             $matches
         );

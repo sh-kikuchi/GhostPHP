@@ -33,7 +33,7 @@ class Redirect
      * @return void
      */
     public static function to(string $path, int $statusCode = 302): void  {
-        $url = dirname($_SERVER['SCRIPT_NAME']) . '/' . ltrim($path, '/');
+        $url = HttpRequest::basePath() . '/' . ltrim($path, '/');
         header("Location: {$url}", true, $statusCode);
     }
 

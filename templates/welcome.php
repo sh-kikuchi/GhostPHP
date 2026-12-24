@@ -11,7 +11,7 @@ $randomImage = $imageUrls[array_rand($imageUrls)];
     <div class="ghost-wrapper">
         <section class="py-2 flex-box justify-center align-center">
             <div>
-                <img src="<?php echo dirname($_SERVER['SCRIPT_NAME']).$randomImage;?>"  style="width:400px"/>
+                <img src="<?php echo route(ltrim($randomImage, '/'));?>"  style="width:400px"/>
 
                 <div class="flex-box justify-center">
                     <a class="mr-1 ml-1" href="https://sh-revue.net/projects/ghostphp">Document</a>

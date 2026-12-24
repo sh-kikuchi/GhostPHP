@@ -50,7 +50,7 @@
                             <div class="flex-box justify-center">
                                 <form 
                                     id="contactForm" 
-                                    action="<?php echo dirname($_SERVER['SCRIPT_NAME']); ?>/mail" method="POST">
+                                    action="<?php echo route('mail'); ?>" method="POST">
                                     <div class="mr-2">
                                         <div class="form-group">
                                             <label for="name">name</label>
@@ -86,7 +86,7 @@
                         <div >
                            <h4 class="text-center mt-3">File Upload(png/jpg)</h4>
                             <div class="flex-box justify-center">
-                                <form method ="POST" action="<?php echo dirname($_SERVER['SCRIPT_NAME']); ?>/upload" enctype="multipart/form-data">
+                                <form method ="POST" action="<?php echo route('upload'); ?>" enctype="multipart/form-data">
                                     <input type="hidden" name="max_file_size" value="1000000">
                                     <input id="upload"  type="file" name="upfile[]" size="40" multiple>
                                     <div class="flex-box justify-center mt-2">
@@ -107,7 +107,7 @@
         <div class="ghost-modal-close">×</div>
         <h2>Preparation</h2>
         <p>Please set up the database connection and prepare the Users and Posts tables. Follow the Readme.md to insert data into each table. Make sure to have the data inserted.</p>
-        <a href= "<?php echo dirname($_SERVER['SCRIPT_NAME']); ?>/post" class="ghost-btn">OK</a>
+        <a href= "<?php echo route('post'); ?>" class="ghost-btn">OK</a>
     </div> 
 </div>
 <?php include('templates/layouts/footer.php'); ?>
