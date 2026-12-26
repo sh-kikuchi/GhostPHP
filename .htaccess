@@ -1,6 +1,11 @@
 # Never list directory contents
 Options -Indexes
 
+# Static files in public/ do not pass through PHP, so set nosniff here too (needs mod_headers)
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>
+
 # Deny dotfiles (.env, .git, .htaccess ...) even when mod_rewrite is unavailable
 <FilesMatch "^\.">
     Require all denied

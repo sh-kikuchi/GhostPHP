@@ -150,6 +150,35 @@ class Router {
     }
 
     /**
+     * Decide where to send the user back to after a validation error.
+     *
+     * The Referer is used only when it points to this same host, and only its
+     * path and query are kept, so a form posted from another site cannot turn
+     * this into an open redirect. Otherwise the current path is used.
+     *
+     * e.g. Referer 'http://localhost/ghostphp/post/update?id=3' -> '/ghostphp/post/update?id=3'
+     *      Referer 'https://evil.example/'                       -> '/ghostphp/post/update'
+     *
+     * @param string $path The current request path, e.g. 'post/update'.
+     * @return string A path on this site, starting with a single slash.
+     */
+    public function backUrl(string $path): string {
+        $parts = parse_url((string)($_SERVER['HTTP_REFERER'] ?? ''));
+
+        if (\is_array($parts) && isset($parts['host'])) {
+            $refererHost = $parts['host'] . (isset($parts['port']) ? ':' . $parts['port'] : '');
+
+            if (strcasecmp($refererHost, (string)($_SERVER['HTTP_HOST'] ?? '')) === 0) {
+                // A single leading slash: '//evil.example' would be read as another host
+                return '/' . ltrim($parts['path'] ?? '', '/')
+                    . (isset($parts['query']) ? '?' . $parts['query'] : '');
+            }
+        }
+
+        return HttpRequest::basePath() . '/' . ltrim($path, '/');
+    }
+
+    /**
      * Resolves the current request.
      */
     public function resolve(): void
@@ -274,7 +303,7 @@ class Router {
 
                         header(
                             'Location: ' .
-                            $_SERVER['HTTP_REFERER']
+                            $this->backUrl($path)
                         );
 
                         return;

@@ -5,6 +5,7 @@ namespace app\aura\utils;
 // Import PHPMailer classes
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
+use app\aura\Logger;
 
 class Mail {
 
@@ -46,10 +47,10 @@ class Mail {
             $mail->isSMTP(); // Use SMTP
 
             $mail->Host = $_ENV['SMTP_HOST']; // SMTP server
-            $mail->Port = $_ENV['SMTP_PORT']; // SMTP port
+            $mail->Port = (int)$_ENV['SMTP_PORT']; // SMTP port
 
-            // Disable authentication for smtp4dev
-            $mail->SMTPAuth = $_ENV['SMTP_AUTH'];
+            // .env values are strings: "false" must become false, not a truthy string
+            $mail->SMTPAuth = filter_var($_ENV['SMTP_AUTH'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
             // Disable encryption for local testing
             $mail->SMTPSecure = $_ENV['SMTP_SECURE'];
@@ -88,8 +89,9 @@ class Mail {
             echo "Email successfully sent.";
 
         } catch (Exception $e) {
-            // Error handling
-            echo "Mailer Error: " . $mail->ErrorInfo;
+            // ErrorInfo can contain SMTP server details: log it, show a fixed message
+            (new Logger())->error('Mailer Error: ' . $mail->ErrorInfo);
+            echo "Failed to send email.";
         }
 
         return $result;

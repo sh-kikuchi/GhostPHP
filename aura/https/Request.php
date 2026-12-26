@@ -22,6 +22,9 @@ abstract class Request {
      * Populate the request object with incoming data.
      *
      * Additionally maps top-level keys to class properties when they exist.
+     * Only public, non-static properties declared by the subclass are filled,
+     * so input cannot overwrite internal state such as $data. A value whose
+     * type does not match the property (e.g. an array for a string) is skipped.
      *
      * @param array<string, mixed> $data Incoming request data
      * @return void
@@ -30,8 +33,23 @@ abstract class Request {
         $this->data = $data;
 
         foreach ($data as $key => $value) {
-            if (property_exists($this, $key)) {
+            if (!\is_string($key) || !property_exists($this, $key)) {
+                continue;
+            }
+
+            $property = new \ReflectionProperty($this, $key);
+            if (
+                !$property->isPublic()
+                || $property->isStatic()
+                || $property->getDeclaringClass()->getName() === self::class
+            ) {
+                continue;
+            }
+
+            try {
                 $this->$key = $value;
+            } catch (\TypeError) {
+                // Leave the property unset; validation reports the missing value
             }
         }
     }

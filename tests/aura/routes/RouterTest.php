@@ -76,4 +76,36 @@ class RouterTest extends TestCase
         $this->assertSame('Not found', $this->dispatch('GET', 'nothing', $this->router()));
         $this->assertSame(404, http_response_code());
     }
+
+    public function test_back_url_keeps_same_host_referer_path_and_query()
+    {
+        $_SERVER['HTTP_HOST'] = 'localhost';
+        $_SERVER['HTTP_REFERER'] = 'http://localhost/ghostphp/post/update?id=3';
+
+        $this->assertSame('/ghostphp/post/update?id=3', $this->router()->backUrl('post/update'));
+    }
+
+    public function test_back_url_ignores_referer_from_another_host()
+    {
+        $_SERVER['HTTP_HOST'] = 'localhost';
+        $_SERVER['HTTP_REFERER'] = 'https://evil.example/phish';
+
+        $this->assertSame('/ghostphp/post/update', $this->router()->backUrl('post/update'));
+    }
+
+    public function test_back_url_without_referer_uses_current_path()
+    {
+        $_SERVER['HTTP_HOST'] = 'localhost';
+        unset($_SERVER['HTTP_REFERER']);
+
+        $this->assertSame('/ghostphp/signin', $this->router()->backUrl('signin'));
+    }
+
+    public function test_back_url_never_returns_a_protocol_relative_url()
+    {
+        $_SERVER['HTTP_HOST'] = 'localhost';
+        $_SERVER['HTTP_REFERER'] = 'http://localhost//evil.example/';
+
+        $this->assertSame('/evil.example/', $this->router()->backUrl('signin'));
+    }
 }
