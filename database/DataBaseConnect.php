@@ -4,6 +4,7 @@ namespace app\aura\database;
 
 use PDO;
 use PDOException;
+use app\aura\Logger;
 
 /**
  * Class DataBaseConnect
@@ -58,8 +59,18 @@ class DataBaseConnect {
             return $pdo;
             
         } catch (PDOException $e) {
-            echo $e->getMessage();
-            exit();
+            // The message can contain the host and user name: log it, never show it
+            try {
+                (new Logger())->error('Database connection failed: ' . $e->getMessage());
+            } catch (\Throwable) {
+                error_log('Database connection failed: ' . $e->getMessage());
+            }
+
+            if (!headers_sent()) {
+                http_response_code(500);
+            }
+            echo 'Database connection failed.';
+            exit(1);
         }
     }
 
