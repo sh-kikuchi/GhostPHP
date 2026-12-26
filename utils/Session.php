@@ -107,26 +107,51 @@ class Session {
     }
 
     /**
-     * When returning to the screen on a validation error, 
+     * When returning to the screen on a validation error,
      * the value that was entered is also returned.
-     * @param array $oldPostValue 
+     *
+     * Passwords, CSRF tokens and uploaded files are never kept: they would
+     * otherwise sit in the session and be written back into the form.
+     *
+     * @param array $oldPostValue
      * @return void
      */
     public function oldPostValue(array $oldPostValue){
       foreach($oldPostValue as $key => $value){
+          if (self::isSensitiveKey((string)$key)) {
+              continue;
+          }
           $_SESSION['old'][$key] = $value;
       }
     }
 
     /**
+     * Whether an input key must not be stored as an old value.
+     *
+     * e.g. 'password', 'password_conf', 'new_password', 'csrf_token', '_files'
+     *
+     * @param string $key
+     * @return bool
+     */
+    private static function isSensitiveKey(string $key): bool {
+      return $key === 'csrf_token'
+        || $key === '_files'
+        || str_contains(strtolower($key), 'password');
+    }
+
+    /**
      * Generates a CSRF token and stores it in the session.
      *
+     * Stored as the 'default' form of Controller::setToken(), so it no longer
+     * overwrites the per-form tokens.
+     *
+     * @deprecated Use Controller::setToken() or csrf_token(). This method will be removed in v5.0.
      * @return string The generated CSRF token.
      */
     public function setToken() :string {
       $csrf_token = bin2hex(random_bytes(32));
-      $_SESSION['csrf_token'] = $csrf_token;
-  
+      $_SESSION['csrf_token']['default'] = $csrf_token;
+
       return $csrf_token;
     }
 

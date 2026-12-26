@@ -67,23 +67,26 @@ abstract class Controller {
     /**
      * Generates a CSRF token and stores it in the session.
      *
+     * Stored as the 'default' form of setToken(), so it no longer overwrites
+     * the per-form tokens (it used to replace the whole $_SESSION['csrf_token']).
+     *
+     * @deprecated Use setToken() / checkToken(). This method will be removed in v5.0.
      * @return string The generated CSRF token.
      */
     public function generateCsrfToken(): string {
-       // Converts the binary data into a hexadecimal string.
-        $csrf_token = bin2hex(random_bytes(32));
-        $_SESSION['csrf_token'] = $csrf_token;
-
-        return $csrf_token;
+        return $this->setToken('default');
     }
 
     /**
      * Validates the provided CSRF token against the one stored in the session.
      *
+     * @deprecated Use setToken() / checkToken(). This method will be removed in v5.0.
      * @param string $token The CSRF token submitted in the form.
      * @return bool True if the tokens match, false otherwise.
      */
     public function validateCsrfToken(string $token): bool {
-        return isset($_SESSION['csrf_token']) && hash_equals($_SESSION['csrf_token'], $token);
+        $stored = $_SESSION['csrf_token']['default'] ?? null;
+
+        return \is_string($stored) && hash_equals($stored, $token);
     }
 }

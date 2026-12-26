@@ -4,6 +4,7 @@ namespace app\aura\utils\commands;
 
 use app\aura\Path;
 use app\aura\database\DataBaseConnect;
+use app\aura\database\QueryBuilder;
 use Exception;
 use PDOException;
 
@@ -37,10 +38,15 @@ class ImportCSV {
      * @throws PDOException If there is an error executing the SQL statement.
      */
     public function run($table_name) {
-        $this->table_name = $table_name;
-        $this->filePath = Path::storage('csv/' . $this->table_name . '.csv');
-
         try {
+            // The name is used in a file path and in SQL, so allow only plain identifiers
+            if (!\is_string($table_name) || !preg_match('/^[A-Za-z0-9_]+$/', $table_name)) {
+                throw new Exception('Invalid table name.');
+            }
+
+            $this->table_name = $table_name;
+            $this->filePath = Path::storage('csv/' . $this->table_name . '.csv');
+
             $dbConnect = new DataBaseConnect();
             $pdo = $dbConnect->getPDO();
 
@@ -51,31 +57,34 @@ class ImportCSV {
             $f = fopen($this->filePath, "r");
 
             // Read the first row to get column names
-            $header = fgetcsv($f);
+            $header = fgetcsv($f, null, ',', '"', '');
             if (!$header) {
                 throw new Exception("Failed to read the header from the CSV file.");
             }
             $this->table_cols = implode(', ', $header);
 
-            while ($data = fgetcsv($f)) {
-                $col_arr = [];
-                if (implode($data) != null) {
-                    foreach ($data as $col) {
-                        array_push($col_arr, "'" . $col . "'");
-                    }
-                    $col_str = implode(',', $col_arr);
-                    $sql = "INSERT INTO {$this->table_name} ({$this->table_cols}) VALUES ({$col_str});";
-                    $stmt = $pdo->prepare($sql);
-                    $stmt->execute();
+            $line = 1;
+            while ($data = fgetcsv($f, null, ',', '"', '')) {
+                $line++;
+                if (implode('', $data) === '') {
+                    continue; // skip blank lines
                 }
+
+                if (\count($data) !== \count($header)) {
+                    throw new Exception("Line {$line} has " . \count($data) . ' columns; the header has ' . \count($header) . '.');
+                }
+
+                // QueryBuilder validates the column names and binds the values as placeholders
+                (new QueryBuilder($pdo, $this->table_name))->insert(array_combine($header, $data));
             }
             fclose($f);
         } catch (PDOException $e) {
             print "[ERROR] {$e->getMessage()}\n";
-            die();
+            exit(1);
         } catch (Exception $e) {
+            // Also catches InvalidArgumentException from QueryBuilder (invalid column names)
             print "[ERROR] {$e->getMessage()}\n";
-            die();
+            exit(1);
         }
     }
 }
