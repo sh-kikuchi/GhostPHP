@@ -11,6 +11,11 @@ require_once 'interfaces/repositories/IUserRepository.php';
 
 class UserRepository extends Repository implements IUserRepository {
     /**
+     * Seconds a sign-in stays valid, however active the user is (8 hours).
+     */
+    private const MAX_SIGNIN_SECONDS = 8 * 3600;
+
+    /**
      * UserRepository constructor.
      * Initializes the repository for the 'users' table.
      */
@@ -54,7 +59,13 @@ class UserRepository extends Repository implements IUserRepository {
             session_regenerate_id(true);
         }
 
-        $_SESSION['signin_user'] = $user_data;
+        // Keep only what the pages need; the password hash never goes into the session
+        $_SESSION['signin_user'] = [
+            'id'    => $user_data['id'],
+            'name'  => $user_data['name'],
+            'email' => $user_data['email'],
+        ];
+        $_SESSION['signin_at'] = time();
         return true;
     }
 
@@ -78,7 +89,17 @@ class UserRepository extends Repository implements IUserRepository {
      * @return bool True if a user session exists, false otherwise.
      */
     public function checkSign(): bool {
-        return isset($_SESSION['signin_user']) && $_SESSION['signin_user']['id'] > 0;
+        if (!isset($_SESSION['signin_user']) || !($_SESSION['signin_user']['id'] > 0)) {
+            return false;
+        }
+
+        // Absolute limit since sign-in, on top of the idle timeout in Session
+        if (time() - (int)($_SESSION['signin_at'] ?? 0) > self::MAX_SIGNIN_SECONDS) {
+            unset($_SESSION['signin_user'], $_SESSION['signin_at']);
+            return false;
+        }
+
+        return true;
     }
 
     /**
