@@ -1,5 +1,12 @@
 <?php
 
+namespace app\aura\utils\commands;
+
+use app\aura\Path;
+use app\aura\database\DataBaseConnect;
+use PDO;
+use PDOException;
+
 /**
  * Class Migrate
  * Handles running database migrations from files located in a specified directory.
@@ -8,7 +15,14 @@ class Migrate {
     /**
      * @var string The directory where migration files are located.
      */
-    protected $directory = 'migrations/migrate';
+    protected string $directory;
+
+    /**
+     * @param string|null $directory Migration directory (optional). Defaults to <project root>/migrations/migrate.
+     */
+    public function __construct(?string $directory = null) {
+        $this->directory = $directory ?? Path::migrations('migrate');
+    }
 
     /**
      * Executes all migrations found in the specified directory.
@@ -20,8 +34,8 @@ class Migrate {
      * @throws PDOException If there is an error executing the SQL statements.
      */
     public function run() {
-        require_once __DIR__ . '/../../database/DataBaseConnect.php';
-        $dbConnect = new app\aura\database\DataBaseConnect();
+        // DataBaseConnect is autoloaded; the old require_once is no longer needed
+        $dbConnect = new DataBaseConnect();
         $pdo = $dbConnect->getPDO();
 
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -66,4 +80,4 @@ class Migrate {
             echo "[OK] {$file}\n\n";
         }
     }
-};
+}

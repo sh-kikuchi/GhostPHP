@@ -1,5 +1,12 @@
 <?php
 
+namespace app\aura\utils\commands;
+
+use app\aura\Path;
+use app\aura\database\DataBaseConnect;
+use Exception;
+use PDOException;
+
 /**
  * Class ImportCSV
  * Handles importing data from a CSV file into a database table.
@@ -31,10 +38,10 @@ class ImportCSV {
      */
     public function run($table_name) {
         $this->table_name = $table_name;
-        $this->filePath = 'storage/csv/' . $this->table_name . '.csv';
+        $this->filePath = Path::storage('csv/' . $this->table_name . '.csv');
 
         try {
-            $dbConnect = new app\aura\database\DataBaseConnect();
+            $dbConnect = new DataBaseConnect();
             $pdo = $dbConnect->getPDO();
 
             if (!file_exists($this->filePath) || !is_readable($this->filePath)) {

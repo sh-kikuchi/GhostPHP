@@ -8,7 +8,7 @@ namespace app\aura;
  * Manages the automatic loading of classes from specified directories.
  */
 class AutoloadManager {
-    protected array $dirs;
+    protected array $dirs = [];
 
     /**
      * Register a directory for autoloading.

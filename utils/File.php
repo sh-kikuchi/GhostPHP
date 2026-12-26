@@ -2,6 +2,8 @@
 
 namespace app\aura\utils;
 
+use app\aura\Path;
+
 class File {
     /**
      * Handles file upload processing.
@@ -55,12 +57,13 @@ class File {
             return ['success' => false, 'message' => 'Invalid file type'];
         }
 
-        $dest = 'storage/' . uniqid('', true) . '.' . $extension;
+        $fileName = uniqid('', true) . '.' . $extension;
 
-        if (!move_uploaded_file($file['tmp_name'], $dest)) {
+        // Write with an absolute path, but keep returning the project-relative path as before
+        if (!move_uploaded_file($file['tmp_name'], Path::storage($fileName))) {
             return ['success' => false, 'message' => 'Failed to save file'];
         }
 
-        return ['success' => true, 'path' => $dest];
+        return ['success' => true, 'path' => 'storage/' . $fileName];
     }
 }
