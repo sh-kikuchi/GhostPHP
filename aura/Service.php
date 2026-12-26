@@ -32,33 +32,6 @@ class Service {
     }
 
     /**
-     * Generate a CSRF token for a specified form.
-     * @deprecated Moved to Controller::setToken(). This method will be removed by the end of 2026.
-     * @param string $form_name The name of the form for which the token is being generated.
-     * @return string The generated CSRF token.
-     */
-    public function setToken(string $form_name): string {
-        $csrf_token = bin2hex(random_bytes(32));
-        $_SESSION['csrf_token'][$form_name] = $csrf_token;
-
-        return $csrf_token;
-    }
-
-    /**
-     * Check if the provided CSRF token is valid for a specified form.
-     * @deprecated Moved to Controller::checkToken(). This method will be removed by the end of 2026.
-     * @param string $form_name The name of the form to check the token against.
-     * @return bool True if the token is valid, false otherwise.
-     */
-    public function checkToken(string $form_name): bool {
-        if (!isset($_SESSION['csrf_token'][$form_name])) {
-            return false;
-        }
-
-        return $_POST["csrf_token"] === $_SESSION['csrf_token'][$form_name];
-    }
-    
-    /**
      * Begin a transaction on the repository.
      *
      * Starts a transaction to ensure that multiple database operations are handled atomically.

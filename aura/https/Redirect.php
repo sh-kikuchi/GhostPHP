@@ -31,10 +31,30 @@ class Redirect
      * @param string $path The path to redirect to.
      * @param int $statusCode The HTTP status code for the redirect (optional, default is 302).
      * @return void
+     * @throws \InvalidArgumentException If the path could send the browser to another site.
      */
     public static function to(string $path, int $statusCode = 302): void  {
-        $url = HttpRequest::basePath() . '/' . ltrim($path, '/');
-        header("Location: {$url}", true, $statusCode);
+        header('Location: ' . self::url($path), true, $statusCode);
+    }
+
+    /**
+     * Build the redirect URL for a path inside this application.
+     *
+     * Backslashes ('/\evil.example' is read as '//evil.example'), control characters
+     * and schemes ('https:', 'javascript:') are refused, so the result always stays on this site.
+     *
+     * e.g. url('post/create') -> '/ghostphp/post/create'
+     *
+     * @param string $path A path inside the application.
+     * @return string
+     * @throws \InvalidArgumentException If the path could send the browser to another site.
+     */
+    public static function url(string $path): string {
+        if (preg_match('/[\\\\\x00-\x1F\x7F]|^\s*[A-Za-z][A-Za-z0-9+.-]*:/', $path)) {
+            throw new \InvalidArgumentException('Invalid redirect path.');
+        }
+
+        return HttpRequest::basePath() . '/' . ltrim($path, '/');
     }
 
     /**

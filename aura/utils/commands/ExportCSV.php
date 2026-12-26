@@ -4,6 +4,7 @@ namespace app\aura\utils\commands;
 
 use app\aura\Path;
 use app\aura\database\DataBaseConnect;
+use app\aura\database\QueryBuilder;
 use PDOException;
 
 /**
@@ -29,18 +30,24 @@ class ExportCSV {
      * @return void
      */
     function run($tableName) {
+        // The name is used in a file path and in SQL, so allow only plain identifiers
+        if (!\is_string($tableName) || !preg_match('/^[A-Za-z0-9_]+$/', $tableName)) {
+            print "[ERROR] Invalid table name.\n";
+            exit(1);
+        }
+
         $this->tableName = $tableName;
         $this->filePath = Path::storage('csv/' . $this->tableName . '.csv');
 
         try {
-            $fp = fopen($this->filePath, 'w');
             $dbConnect = new DataBaseConnect();
             $pdo = $dbConnect->getPDO();
 
-            $sql = 'SELECT * FROM ' . $this->tableName;
-            $stmt = $pdo->prepare($sql);
-            $stmt->execute();
-            foreach ($stmt as $row) {
+            // QueryBuilder quotes the validated table name
+            $rows = (new QueryBuilder($pdo, $this->tableName))->get();
+
+            $fp = fopen($this->filePath, 'w');
+            foreach ($rows as $row) {
                 $this->writeRowToCsv($fp, $row);
             }
             fclose($fp);  // Close the file after writing
@@ -53,13 +60,15 @@ class ExportCSV {
     /**
      * Writes a row of data to the CSV file.
      *
+     * fputcsv() quotes every field that needs it and doubles embedded quotes,
+     * so a value containing '"' or ',' no longer breaks the file.
+     *
      * @param resource $fp The file pointer resource.
      * @param array $row The row data to write.
      * @return void
      */
     private function writeRowToCsv($fp, $row) {
-        $rowTmp = '"' . implode('","', $row) . '"' . "\n";
-        fwrite($fp, $rowTmp);
+        fputcsv($fp, array_values($row), ',', '"', '');
     }
 
     /**
@@ -69,7 +78,7 @@ class ExportCSV {
      * @return void
      */
     private function handleError($e) {
-        print "[ERROR] {{$e->getMessage()}}\n";
-        die();
+        print "[ERROR] {$e->getMessage()}\n";
+        exit(1);
     }
 }

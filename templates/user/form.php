@@ -34,13 +34,13 @@
                 <!-- password -->
                 <div class="flex-box justify-center">
                   <label for="password" class="label">Password：</label>
-                  <input type="password" name="password" class="form-input" value="<?php if($old){echo h($old['password']);}"}"?>">
+                  <input type="password" name="password" class="form-input" value="">
                 </div>
                 <!-- pass-confirm -->
                 <?php if($form_name === 'signup'): ?>
                     <div class="flex-box justify-center my-2">
                     <label for="password_conf" class="label">Pass-Confirm：</label>
-                    <input type="password" name="password_conf" class="form-input" value="<?php if($old){echo h($old['password_conf']);}"}"?>">
+                    <input type="password" name="password_conf" class="form-input" value="">
                 </div>
                 <?php endif; ?>
             </div>

@@ -41,6 +41,14 @@ class PostControllerTest extends TestCase {
     }
 
     /**
+     * Stores a CSRF token in the session and submits the same token.
+     */
+    private function setValidToken(string $form_name): void {
+        $_SESSION['csrf_token'][$form_name] = 'valid-token';
+        $_POST['csrf_token'] = 'valid-token';
+    }
+
+    /**
      * Tests successful retrieval of the post list.
      */
     public function testIndexSuccess(): void {
@@ -104,7 +112,7 @@ class PostControllerTest extends TestCase {
     public function testCreateSuccess(): void {
         $request = $this->createMock(PostRequest::class);
 
-        $this->UserService->method('checkToken')->willReturn(true);
+        $this->setValidToken('post_create');
         $this->postService->method('create')->willReturn(true);
 
         $this->controller->create($request);
@@ -118,7 +126,8 @@ class PostControllerTest extends TestCase {
     public function testCreateInvalidToken(): void {
         $request = $this->createMock(PostRequest::class);
 
-        $this->UserService->method('checkToken')->willReturn(false);
+        $_SESSION['csrf_token']['post_create'] = 'expected';
+        $_POST['csrf_token'] = 'forged';
 
         ob_start();
         $this->controller->create($request);
@@ -133,7 +142,7 @@ class PostControllerTest extends TestCase {
     public function testCreateFail(): void {
         $request = $this->createMock(PostRequest::class);
 
-        $this->UserService->method('checkToken')->willReturn(true);
+        $this->setValidToken('post_create');
         $this->postService->method('create')->willReturn(false);
 
         $this->controller->create($request);

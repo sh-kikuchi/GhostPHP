@@ -38,6 +38,35 @@ class SessionTest extends TestCase
 
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
+    public function test_old_values_never_keep_passwords_or_tokens()
+    {
+        $session = new Session();
+        $session->oldPostValue([
+            'email'         => 'me@example.com',
+            'password'      => 'secret123',
+            'password_conf' => 'secret123',
+            'csrf_token'    => 'token',
+            '_files'        => [],
+        ]);
+
+        $this->assertSame(['email' => 'me@example.com'], $_SESSION['old']);
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function test_deprecated_set_token_keeps_per_form_tokens()
+    {
+        $session = new Session();
+        $_SESSION['csrf_token']['signin'] = 'per-form';
+
+        $session->setToken();
+
+        $this->assertSame('per-form', $_SESSION['csrf_token']['signin']);
+        $this->assertArrayHasKey('default', $_SESSION['csrf_token']);
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
     public function test_valid_session_is_kept_and_extended()
     {
         session_start();
