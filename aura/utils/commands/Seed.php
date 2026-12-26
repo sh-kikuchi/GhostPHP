@@ -1,5 +1,10 @@
 <?php
 
+namespace app\aura\utils\commands;
+
+use app\aura\Path;
+use PDOException;
+
 /**
  * Class Seed
  * Handles running database seeders from files located in a specified directory.
@@ -8,7 +13,14 @@ class Seed {
     /**
      * @var string The directory where seeder files are located.
      */
-    protected $directory = 'migrations/seed';
+    protected string $directory;
+
+    /**
+     * @param string|null $directory Seeder directory (optional). Defaults to <project root>/migrations/seed.
+     */
+    public function __construct(?string $directory = null) {
+        $this->directory = $directory ?? Path::migrations('seed');
+    }
 
     /**
      * Executes all seeders found in the specified directory.

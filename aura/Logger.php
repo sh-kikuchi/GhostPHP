@@ -27,11 +27,12 @@ class Logger {
     /**
      * Constructor
      * 
-     * @param string|null $fileName Custom log file name (optional).
+     * @param string|null $fileName  Custom log file name (optional).
+     * @param string|null $directory Log directory (optional). Defaults to <project root>/logs.
      */
-    public function __construct(?string $fileName = null) {
-        // Set log directory inside project root
-        $this->logDirectory = dirname(__DIR__) . '/logs';
+    public function __construct(?string $fileName = null, ?string $directory = null) {
+        // Default to <project root>/logs, independent of where this package is installed
+        $this->logDirectory = $directory ?? Path::logs();
 
         // Create log directory if not exists
         if (!is_dir($this->logDirectory)) {

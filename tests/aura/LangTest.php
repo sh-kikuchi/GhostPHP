@@ -80,4 +80,31 @@ class LangTest extends TestCase
 
         $this->assertSame('NOT_A_REAL_KEY', Lang::get('NOT_A_REAL_KEY'));
     }
+
+    public function test_get_falls_back_to_package_default_when_app_catalog_lacks_key()
+    {
+        unset($_ENV['APP_LOCALE']);
+
+        // Point the app catalog at a namespace with no classes: only package defaults remain
+        Lang::setCatalogNamespace('tests\\no_catalog');
+        try {
+            $this->assertSame('email is required', Lang::get('REQUIRED', ['field' => 'email']));
+            $this->assertSame('SIGNIN_FAILED', Lang::get('SIGNIN_FAILED'));
+        } finally {
+            Lang::setCatalogNamespace('app\\config');
+        }
+    }
+
+    public function test_package_default_ja_is_used_without_app_catalog()
+    {
+        $_ENV['APP_LOCALE'] = 'ja';
+
+        Lang::setCatalogNamespace('tests\\no_catalog');
+        try {
+            $this->assertSame('ja', Lang::locale());
+            $this->assertSame('email は必須項目です。', Lang::get('REQUIRED', ['field' => 'email']));
+        } finally {
+            Lang::setCatalogNamespace('app\\config');
+        }
+    }
 }

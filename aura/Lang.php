@@ -8,31 +8,48 @@ namespace app\aura;
  * Resolves the active locale from the APP_LOCALE environment variable
  * and returns locale-specific messages with :placeholder substitution.
  *
- * This class does not hardcode which locales exist. A locale is available
- * as soon as a matching message catalog class can be found by naming
- * convention: for locale "xx", the class "app\config\Messages" . StudlyCase("xx")
- * must exist with a public VALIDATOR const array.
+ * Messages are looked up in two catalogs and merged per key:
+ *   1. the package defaults:  app\aura\lang\Messages<Locale>
+ *   2. the application:       <catalog namespace>\Messages<Locale> (default: app\config)
+ * The application's catalog wins, so an app only needs to list the keys it changes.
+ *
+ * A locale is available when either catalog exists for it, so adding French
+ * still only needs one new file under config/:
  *
  *   config/messages_en.php -> app\config\MessagesEn
  *   config/messages_ja.php -> app\config\MessagesJa
- *   config/messages_fr.php -> app\config\MessagesFr (example: adding French
- *                             requires only this one new file under config/;
- *                             this class never needs to change)
+ *   config/messages_fr.php -> app\config\MessagesFr (example: this class never needs to change)
  */
 class Lang {
     public const DEFAULT_LOCALE = 'en';
 
+    /** @var string Namespace of the package's default catalogs. */
+    private const PACKAGE_NAMESPACE = __NAMESPACE__ . '\\lang\\';
+
+    /** @var string Namespace of the application's catalogs. */
+    private static string $appNamespace = 'app\\config\\';
+
+    /**
+     * Change the namespace the application's catalogs live in.
+     *
+     * @param string $namespace e.g. 'app\\config'.
+     * @return void
+     */
+    public static function setCatalogNamespace(string $namespace): void {
+        self::$appNamespace = rtrim($namespace, '\\') . '\\';
+    }
+
     /**
      * Resolve the active locale from $_ENV['APP_LOCALE'].
-     * Falls back to the default locale when unset, or when no message
-     * catalog class exists for the requested locale.
+     * Falls back to the default locale when unset, or when no catalog
+     * exists for the requested locale.
      *
      * @return string
      */
     public static function locale(): string {
         $locale = $_ENV['APP_LOCALE'] ?? self::DEFAULT_LOCALE;
 
-        return self::catalogClass($locale) !== null
+        return self::messages($locale) !== []
             ? $locale
             : self::DEFAULT_LOCALE;
     }
@@ -45,9 +62,7 @@ class Lang {
      * @return string
      */
     public static function get(string $key, array $replace = []): string {
-        $className = self::catalogClass(self::locale());
-
-        $messages = $className !== null ? $className::VALIDATOR : [];
+        $messages = self::messages(self::locale());
         $message = $messages[$key] ?? $key;
 
         foreach ($replace as $placeholder => $value) {
@@ -58,19 +73,36 @@ class Lang {
     }
 
     /**
-     * Resolve the fully-qualified message catalog class name for a locale,
-     * e.g. 'en' -> app\config\MessagesEn, 'fr' -> app\config\MessagesFr.
-     *
-     * Returns null when no such class (and therefore no catalog file) exists,
-     * so new locales can be added purely by dropping a new file under config/
-     * without ever touching this class.
+     * Merge the package defaults and the application's catalog for a locale.
+     * Keys from the application override the package defaults.
      *
      * @param string $locale
-     * @return string|null
+     * @return array<string, string> Empty when neither catalog exists.
      */
-    private static function catalogClass(string $locale): ?string {
+    private static function messages(string $locale): array {
+        $messages = [];
+
+        foreach ([self::PACKAGE_NAMESPACE, self::$appNamespace] as $namespace) {
+            $className = self::catalogClass($namespace, $locale);
+            if ($className !== null) {
+                $messages = \array_merge($messages, $className::VALIDATOR);
+            }
+        }
+
+        return $messages;
+    }
+
+    /**
+     * Resolve the catalog class name for a namespace and locale,
+     * e.g. ('app\\config\\', 'en') -> app\config\MessagesEn.
+     *
+     * @param string $namespace Namespace with a trailing backslash.
+     * @param string $locale
+     * @return string|null Null when the class does not exist.
+     */
+    private static function catalogClass(string $namespace, string $locale): ?string {
         $studly = \str_replace('_', '', \ucwords($locale, '_'));
-        $className = 'app\\config\\Messages' . $studly;
+        $className = $namespace . 'Messages' . $studly;
 
         return (\class_exists($className) && \defined($className . '::VALIDATOR'))
             ? $className

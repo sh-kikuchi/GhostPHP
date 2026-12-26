@@ -1,5 +1,11 @@
 <?php
 
+namespace app\aura\utils\commands;
+
+use app\aura\Path;
+use app\aura\database\DataBaseConnect;
+use PDOException;
+
 /**
  * Class ExportCSV
  * Handles exporting data from a database table to a CSV file.
@@ -24,11 +30,11 @@ class ExportCSV {
      */
     function run($tableName) {
         $this->tableName = $tableName;
-        $this->filePath = 'storage/csv/' . $this->tableName . '.csv';
+        $this->filePath = Path::storage('csv/' . $this->tableName . '.csv');
 
         try {
             $fp = fopen($this->filePath, 'w');
-            $dbConnect = new app\aura\database\DataBaseConnect();
+            $dbConnect = new DataBaseConnect();
             $pdo = $dbConnect->getPDO();
 
             $sql = 'SELECT * FROM ' . $this->tableName;
