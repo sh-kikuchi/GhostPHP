@@ -33,6 +33,7 @@
                 <li class="ghost-nav-item"><a class="ghost-nav-item" href="<?php echo route('index'); ?>">My Page</a></li>
                 <li class="ghost-nav-item flex-box justify-center">
                     <form action="<?php echo route('signout'); ?>" method="POST">
+                        <input type="hidden" name="csrf_token" value="<?php echo h(csrf_token('signout')); ?>">
                         <input type="submit" name="signout" class="input-init" value="Signout" style="font-size:21px; cursor: pointer;">
                     </form>
                 </li>

@@ -21,8 +21,8 @@ class MailRequest extends Request {
      */
   protected function rules(Validator $validator): void{
     $_SESSION['ERROR_MESSAGES'] = [];
-    $address = $this->input('mail');
-    $validator->mailFormat($address, 'mail');
+    // The recipient is the signed-in user's own address (see UserController::mail), so only the body is checked
+    $validator->required($this->input('comment'), 'comment');
   }
 
 }

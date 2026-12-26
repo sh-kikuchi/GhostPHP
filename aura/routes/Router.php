@@ -3,6 +3,7 @@
 namespace app\aura\routes;
 
 use app\aura\https\HttpRequest;
+use app\aura\utils\Session;
 
 /**
  * Class Router
@@ -267,9 +268,7 @@ class Router {
                             return;
                         }
 
-                        if (session_status() === PHP_SESSION_NONE) {
-                            session_start();
-                        }
+                        Session::start();
 
                         $_SESSION['ERROR_MESSAGES'] = $errorMessages;
 

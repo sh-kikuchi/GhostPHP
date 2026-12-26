@@ -25,6 +25,19 @@ class SessionTest extends TestCase
 
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
+    public function test_start_hardens_the_session_cookie()
+    {
+        Session::start();
+
+        $params = session_get_cookie_params();
+        $this->assertSame(PHP_SESSION_ACTIVE, session_status());
+        $this->assertTrue($params['httponly']);
+        $this->assertSame('Lax', $params['samesite']);
+        $this->assertSame('1', ini_get('session.use_strict_mode'));
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
     public function test_valid_session_is_kept_and_extended()
     {
         session_start();
