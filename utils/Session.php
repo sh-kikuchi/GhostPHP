@@ -51,9 +51,52 @@ class Session {
      * Check Session Status.
      */
     private function isSessionStarted() {
-      if(session_status() === PHP_SESSION_NONE){
-        session_start();
+      self::start();
+    }
+
+    /**
+     * Start the session with hardened cookie settings, if it is not started yet.
+     *
+     * - HttpOnly: JavaScript cannot read the session cookie (limits XSS damage)
+     * - SameSite=Lax: the cookie is not sent with cross-site POSTs (limits CSRF)
+     * - Secure: on HTTPS, the cookie is never sent over plain HTTP
+     * - use_strict_mode: IDs the server never issued are rejected (prevents session fixation)
+     *
+     * Use this instead of calling session_start() directly.
+     *
+     * @return void
+     */
+    public static function start(): void {
+      if (session_status() !== PHP_SESSION_NONE) {
+        return;
       }
+
+      // Settings can only change before any output; otherwise start with the php.ini values
+      if (!headers_sent()) {
+        ini_set('session.use_strict_mode', '1');
+        ini_set('session.use_only_cookies', '1');
+        session_set_cookie_params([
+          'lifetime' => 0,
+          'path'     => '/',
+          'secure'   => self::isHttps(),
+          'httponly' => true,
+          'samesite' => 'Lax',
+        ]);
+      }
+
+      session_start();
+    }
+
+    /**
+     * Whether the current request came over HTTPS.
+     *
+     * @return bool
+     */
+    private static function isHttps(): bool {
+      $https = $_SERVER['HTTPS'] ?? '';
+
+      return ($https !== '' && strtolower($https) !== 'off')
+        || (string)($_SERVER['SERVER_PORT'] ?? '') === '443';
     }
 
     /**
