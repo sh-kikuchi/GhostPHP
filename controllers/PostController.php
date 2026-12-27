@@ -2,9 +2,9 @@
 
 namespace app\controllers;
 
-use app\aura\Controller;
-use app\aura\Template;
-use app\aura\https\Redirect;
+use ghostphp\aura\Controller;
+use ghostphp\aura\Template;
+use ghostphp\aura\https\Redirect;
 use app\services\UserService;
 use app\services\PostService;
 use app\requests\PostRequest;
@@ -56,6 +56,8 @@ class PostController extends Controller {
                 'csrf' => $this->setToken('post_delete'),
                 'posts' => $pagination['data'],
                 'max_page' => $pagination['max_page'],
+                // Used to show EDIT/DELETE only on the signed-in user's own posts
+                'signin_user_id' => isset($_SESSION['signin_user']['id']) ? (int)$_SESSION['signin_user']['id'] : null,
                 'errors' => $_SESSION['ERROR_MESSAGES'] ?? null,
             ]
         );

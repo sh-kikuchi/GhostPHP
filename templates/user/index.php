@@ -51,15 +51,13 @@
                                 <form 
                                     id="contactForm" 
                                     action="<?php echo route('mail'); ?>" method="POST">
+                                    <input type="hidden" name="csrf_token" value="<?php echo h(csrf_token('mail')); ?>">
                                     <div class="mr-2">
                                         <div class="form-group">
                                             <label for="name">name</label>
                                             <input type="text" id="username" name="username" class="form-input" placeholder="Enter your name">
                                         </div>
-                                        <div class="form-group">
-                                            <label for="emall">email</label>
-                                            <input type="text" id="mail" name="mail" class="form-input" placeholder="Enter your email address">
-                                        </div>
+                                        <p>The mail is sent to your account address: <?php echo h($signin_user['email']) ?></p>
                                     </div>
                                     <div>
                                         <div class="form-group">
@@ -87,6 +85,7 @@
                            <h4 class="text-center mt-3">File Upload(png/jpg)</h4>
                             <div class="flex-box justify-center">
                                 <form method ="POST" action="<?php echo route('upload'); ?>" enctype="multipart/form-data">
+                                    <input type="hidden" name="csrf_token" value="<?php echo h(csrf_token('upload')); ?>">
                                     <input type="hidden" name="max_file_size" value="1000000">
                                     <input id="upload"  type="file" name="upfile[]" size="40" multiple>
                                     <div class="flex-box justify-center mt-2">

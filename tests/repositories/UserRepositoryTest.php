@@ -135,7 +135,12 @@ class UserRepositoryTest extends TestCase {
         $result = $this->userRepository->signin($this->user);
 
         $this->assertTrue($result);
-        $this->assertArrayHasKey('signin_user', $_SESSION);
+        // Only id, name and email are kept; the password hash never enters the session
+        $this->assertSame(
+            ['id' => 1, 'name' => 'Test User', 'email' => 'test@example.com'],
+            $_SESSION['signin_user']
+        );
+        $this->assertArrayHasKey('signin_at', $_SESSION);
     }
 
     /**
@@ -187,8 +192,20 @@ class UserRepositoryTest extends TestCase {
      */
     public function testCheckSign(): void {
         $_SESSION['signin_user'] = ['id' => 1];
+        $_SESSION['signin_at'] = time();
 
         $this->assertTrue($this->userRepository->checkSign());
+    }
+
+    /**
+     * Tests that a sign-in older than the absolute limit is no longer valid.
+     */
+    public function testCheckSignExpiresAfterAbsoluteLimit(): void {
+        $_SESSION['signin_user'] = ['id' => 1];
+        $_SESSION['signin_at'] = time() - 8 * 3600 - 1;
+
+        $this->assertFalse($this->userRepository->checkSign());
+        $this->assertArrayNotHasKey('signin_user', $_SESSION);
     }
 
     /**

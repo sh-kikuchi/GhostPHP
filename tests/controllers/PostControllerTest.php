@@ -41,6 +41,14 @@ class PostControllerTest extends TestCase {
     }
 
     /**
+     * Stores a CSRF token in the session and submits the same token.
+     */
+    private function setValidToken(string $form_name): void {
+        $_SESSION['csrf_token'][$form_name] = 'valid-token';
+        $_POST['csrf_token'] = 'valid-token';
+    }
+
+    /**
      * Tests successful retrieval of the post list.
      */
     public function testIndexSuccess(): void {
@@ -52,6 +60,28 @@ class PostControllerTest extends TestCase {
         $this->controller->index();
 
         $this->assertStringContainsString('test', ob_get_contents());
+    }
+
+    /**
+     * Tests that EDIT/DELETE appear only on the signed-in user's own posts.
+     */
+    public function testIndexShowsButtonsOnlyForOwnPosts(): void {
+        $_SESSION['signin_user'] = ['id' => 2];
+        $this->UserService->method('checkSign')->willReturn(true);
+        $this->postService->method('index')->willReturn([
+            ['id' => 10, 'user_id' => 2, 'title' => 'mine', 'body' => 'b', 'updated_at' => '2026-12-27'],
+            ['id' => 11, 'user_id' => 1, 'title' => 'theirs', 'body' => 'b', 'updated_at' => '2026-12-27'],
+        ]);
+
+        $this->controller->index();
+        $html = ob_get_contents();
+
+        $this->assertStringContainsString('mine', $html);
+        $this->assertStringContainsString('theirs', $html);
+        $this->assertSame(1, substr_count($html, 'class="crud-edit"'));
+        $this->assertSame(1, substr_count($html, 'class="crud-delete"'));
+        $this->assertStringContainsString('?id=10"', $html);
+        $this->assertStringNotContainsString('?id=11"', $html);
     }
 
     /**
@@ -104,7 +134,7 @@ class PostControllerTest extends TestCase {
     public function testCreateSuccess(): void {
         $request = $this->createMock(PostRequest::class);
 
-        $this->UserService->method('checkToken')->willReturn(true);
+        $this->setValidToken('post_create');
         $this->postService->method('create')->willReturn(true);
 
         $this->controller->create($request);
@@ -118,7 +148,8 @@ class PostControllerTest extends TestCase {
     public function testCreateInvalidToken(): void {
         $request = $this->createMock(PostRequest::class);
 
-        $this->UserService->method('checkToken')->willReturn(false);
+        $_SESSION['csrf_token']['post_create'] = 'expected';
+        $_POST['csrf_token'] = 'forged';
 
         ob_start();
         $this->controller->create($request);
@@ -133,7 +164,7 @@ class PostControllerTest extends TestCase {
     public function testCreateFail(): void {
         $request = $this->createMock(PostRequest::class);
 
-        $this->UserService->method('checkToken')->willReturn(true);
+        $this->setValidToken('post_create');
         $this->postService->method('create')->willReturn(false);
 
         $this->controller->create($request);

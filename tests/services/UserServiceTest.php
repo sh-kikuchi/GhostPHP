@@ -3,9 +3,9 @@
 use PHPUnit\Framework\TestCase;
 use app\services\UserService;
 use app\repositories\UserRepository;
-use app\aura\utils\File;
-use app\aura\utils\Session;
-use app\aura\utils\Mail;
+use ghostphp\aura\utils\File;
+use ghostphp\aura\utils\Session;
+use ghostphp\aura\utils\Mail;
 use app\requests\UserRequest;
 use app\requests\FileRequest;
 
@@ -60,20 +60,12 @@ class UserServiceTest extends TestCase
             ->method('signup')
             ->willReturn(true);
 
-        // checkTokenは親依存なのでここだけ回避
-        $service = $this->getMockBuilder(UserService::class)
-            ->setConstructorArgs([
-                $this->repo,
-                $this->file,
-                $this->mail,
-                $this->session
-            ])
-            ->onlyMethods(['checkToken'])
-            ->getMock();
-
-        $service->method('checkToken')
-            ->with('signup')
-            ->willReturn(true);
+        $service = new UserService(
+            $this->repo,
+            $this->file,
+            $this->mail,
+            $this->session
+        );
 
         $this->assertTrue($service->signup($request));
     }
@@ -98,19 +90,12 @@ class UserServiceTest extends TestCase
             ->method('signin')
             ->willReturn(true);
 
-        $service = $this->getMockBuilder(UserService::class)
-            ->setConstructorArgs([
-                $this->repo,
-                $this->file,
-                $this->mail,
-                $this->session
-            ])
-            ->onlyMethods(['checkToken'])
-            ->getMock();
-
-        $service->method('checkToken')
-            ->with('signin')
-            ->willReturn(true);
+        $service = new UserService(
+            $this->repo,
+            $this->file,
+            $this->mail,
+            $this->session
+        );
 
         $this->assertTrue($service->signin($request));
     }

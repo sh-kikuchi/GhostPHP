@@ -1,9 +1,9 @@
 <?php
 namespace app\requests;
 
-use app\aura\https\Request;
-use app\aura\https\Validator;
-use app\aura\utils\Session;
+use ghostphp\aura\https\Request;
+use ghostphp\aura\https\Validator;
+use ghostphp\aura\utils\Session;
 
 /**
  * Class UserRequest

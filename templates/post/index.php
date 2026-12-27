@@ -34,6 +34,8 @@
                       <?php echo h($post["updated_at"]);?>
                     </td>
                     <td class="text-center">
+                        <?php // Only the author can change a post, so other users' posts get no buttons ?>
+                        <?php if ($signin_user_id !== null && (int)($post["user_id"] ?? 0) === $signin_user_id) : ?>
                         <div class="flex-box justify-center">
                             <div>
                                 <a class="crud-edit" href="<?php echo route('post/update'); ?>?id=<?php echo h($post["id"]) ?>">EDIT</a>
@@ -48,6 +50,7 @@
                                 <button type="submit" class="crud-delete">DELETE</button>
                             </form>
                         </div>
+                        <?php endif; ?>
                     </td>
                 </tr>
                 <?php }?>

@@ -5,7 +5,7 @@ namespace app\config;
 /**
  * Class MessagesEn
  *
- * English validation messages for app\aura\https\Validator.
+ * English validation messages for ghostphp\aura\https\Validator.
  */
 class MessagesEn {
     const VALIDATOR = [

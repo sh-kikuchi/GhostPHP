@@ -3,8 +3,8 @@
 
 use PHPUnit\Framework\TestCase;
 use app\services\PostService;
-use app\aura\Logger;
-use app\aura\utils\Session;
+use ghostphp\aura\Logger;
+use ghostphp\aura\utils\Session;
 use app\repositories\PostRepository;
 use app\repositories\UserRepository;
 use app\requests\PostRequest;
@@ -31,7 +31,7 @@ class PostServiceTest extends TestCase {
             session_start();
         }
 
-        $_SESSION = [];
+        $_SESSION = ['signin_user' => ['id' => 1, 'name' => 'me']];
         $_POST = [];
 
         $this->logger = $this->createMock(Logger::class);
@@ -107,6 +107,33 @@ class PostServiceTest extends TestCase {
     }
 
     /**
+     * Test that the author is taken from the session, not from the form.
+     *
+     * @return void
+     */
+    public function testMakePostIgnoresUserIdFromRequest(): void {
+        $request = new PostRequest();
+        $request->fill(['user_id' => 99, 'title' => 'T', 'body' => 'B']);
+
+        $this->assertEquals(1, $this->service->makePost($request)->getUserId());
+    }
+
+    /**
+     * Test that guests cannot create posts.
+     *
+     * @return void
+     */
+    public function testCreateRequiresSignin(): void {
+        $_SESSION = [];
+        $request = new PostRequest();
+        $request->fill(['title' => 'T', 'body' => 'B']);
+
+        $this->postRepository->expects($this->never())->method('createPost');
+
+        $this->assertFalse($this->service->create($request));
+    }
+
+    /**
      * Test successful post creation.
      *
      * @return void
@@ -174,6 +201,11 @@ class PostServiceTest extends TestCase {
         ]);
 
         $this->postRepository
+            ->method('getPost')
+            ->with(1)
+            ->willReturn(['id' => 1, 'user_id' => 1]);
+
+        $this->postRepository
             ->expects($this->once())
             ->method('updatePost')
             ->willReturn(true);
@@ -181,6 +213,24 @@ class PostServiceTest extends TestCase {
         $this->assertTrue(
             $this->service->update($request)
         );
+    }
+
+    /**
+     * Test that a post written by someone else cannot be updated.
+     *
+     * @return void
+     */
+    public function testUpdateDeniedForOtherAuthor(): void {
+        $request = new PostRequest();
+        $request->fill(['id' => 1, 'title' => 'Updated', 'body' => 'Body']);
+
+        $this->postRepository
+            ->method('getPost')
+            ->willReturn(['id' => 1, 'user_id' => 2]);
+
+        $this->postRepository->expects($this->never())->method('updatePost');
+
+        $this->assertFalse($this->service->update($request));
     }
 
     /**
@@ -193,6 +243,11 @@ class PostServiceTest extends TestCase {
         $_POST['csrf_token'] = 'token';
 
         $this->postRepository
+            ->method('getPost')
+            ->with(1)
+            ->willReturn(['id' => 1, 'user_id' => 1]);
+
+        $this->postRepository
             ->expects($this->once())
             ->method('deletePost')
             ->with(1)
@@ -201,6 +256,33 @@ class PostServiceTest extends TestCase {
         $this->assertTrue(
             $this->service->delete(1)
         );
+    }
+
+    /**
+     * Test that a post written by someone else cannot be deleted.
+     *
+     * @return void
+     */
+    public function testDeleteDeniedForOtherAuthor(): void {
+        $this->postRepository
+            ->method('getPost')
+            ->willReturn(['id' => 1, 'user_id' => 2]);
+
+        $this->postRepository->expects($this->never())->method('deletePost');
+
+        $this->assertFalse($this->service->delete(1));
+    }
+
+    /**
+     * Test that deleting a missing post fails without deleting anything.
+     *
+     * @return void
+     */
+    public function testDeleteDeniedForMissingPost(): void {
+        $this->postRepository->method('getPost')->willReturn(null);
+        $this->postRepository->expects($this->never())->method('deletePost');
+
+        $this->assertFalse($this->service->delete(999));
     }
 
     /**

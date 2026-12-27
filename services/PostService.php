@@ -2,9 +2,9 @@
 
 namespace app\services;
 
-use app\aura\Service;
-use app\aura\Logger;
-use app\aura\utils\Session;
+use ghostphp\aura\Service;
+use ghostphp\aura\Logger;
+use ghostphp\aura\utils\Session;
 use app\requests\PostRequest;
 use app\entities\PostEntity as Post;
 use app\repositories\PostRepository;
@@ -95,6 +95,13 @@ class PostService extends Service {
 
         try {
 
+            // Only the author may update a post; the id comes from the form and can be changed
+            if (!$this->ownsPost((int)$postRequest->input('id'))) {
+                throw new \Exception(
+                    'Post update denied: not the author.'
+                );
+            }
+
             $post = $this->makePost($postRequest);
 
             $result =
@@ -133,6 +140,13 @@ class PostService extends Service {
         $this->beginTransaction();
 
         try {
+
+            // Only the author may delete a post
+            if (!$this->ownsPost($id)) {
+                throw new \Exception(
+                    'Post deletion denied: not the author.'
+                );
+            }
 
             $result =
                 $this->postRepository
@@ -182,16 +196,50 @@ class PostService extends Service {
      * @return Post
      */
     public function makePost(PostRequest $postRequest): Post {
+        $userId = $this->currentUserId();
+        if ($userId === null) {
+            throw new \Exception('Not signed in.');
+        }
+
         $post = new Post();
 
         if (!empty($postRequest->input('id'))) {
             $post->setId($postRequest->input('id'));
         }
 
-        $post->setUserId($postRequest->input('user_id'));
+        // The author is always the signed-in user, never a user_id sent with the form
+        $post->setUserId($userId);
         $post->setTitle($postRequest->input('title'));
         $post->setBody($postRequest->input('body'));
 
         return $post;
+    }
+
+    /**
+     * The id of the signed-in user, or null when nobody is signed in.
+     *
+     * @return int|null
+     */
+    private function currentUserId(): ?int {
+        $id = $_SESSION['signin_user']['id'] ?? null;
+
+        return $id === null ? null : (int)$id;
+    }
+
+    /**
+     * Whether the signed-in user wrote the given post.
+     *
+     * @param int $postId
+     * @return bool False when nobody is signed in or the post does not exist.
+     */
+    private function ownsPost(int $postId): bool {
+        $userId = $this->currentUserId();
+        if ($userId === null) {
+            return false;
+        }
+
+        $post = $this->postRepository->getPost($postId);
+
+        return $post !== null && (int)$post['user_id'] === $userId;
     }
 }

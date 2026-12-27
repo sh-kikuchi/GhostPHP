@@ -1,0 +1,33 @@
+{
+    "name": "ghostphp/aura",
+    "description": "The core of GhostPHP, a lightweight PHP framework.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["framework", "ghostphp"],
+    "homepage": "https://github.com/sh-kikuchi/ghostphp-aura",
+    "authors": [
+        {
+            "name": "Re:vue",
+            "homepage": "https://sh-revue.net/"
+        }
+    ],
+    "require": {
+        "php": "^8.4",
+        "ext-fileinfo": "*",
+        "ext-mbstring": "*",
+        "ext-pdo": "*",
+        "phpmailer/phpmailer": "^7.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "ghostphp\\aura\\": "src/"
+        },
+        "files": [
+            "src/utils/functions/csrf.php",
+            "src/utils/functions/date.php",
+            "src/utils/functions/htmlspecialchars.php",
+            "src/utils/functions/pagination.php",
+            "src/utils/functions/route.php"
+        ]
+    }
+}

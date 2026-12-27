@@ -2,60 +2,70 @@
 
 require_once __DIR__ . '/vendor/autoload.php';
 
+use ghostphp\aura\Path;
+
 /**
  * Class Ghost
- * 
- * This class is responsible for autoloading and executing commands.
+ *
+ * Runs one of aura's CLI commands, e.g. `php ghost migrate`.
  */
 class Ghost {
-    protected $class_name;
+    /**
+     * Command name => command class.
+     * Only these classes can be run from the command line.
+     */
+    private const COMMANDS = [
+        'migrate'   => \ghostphp\aura\utils\commands\Migrate::class,
+        'seed'      => \ghostphp\aura\utils\commands\Seed::class,
+        'importcsv' => \ghostphp\aura\utils\commands\ImportCSV::class,
+        'exportcsv' => \ghostphp\aura\utils\commands\ExportCSV::class,
+    ];
+
+    protected string $command;
     protected $option;
 
     /**
-     * Constructor for the Ghost class.
-     *
-     * Sets environment variables and initializes class properties.
-     *
-     * @param string $class_name The name of the class to autoload.
-     * @param mixed $option Optional parameter to pass to the class.
+     * @param string $command Command name (case-insensitive), e.g. 'migrate' or 'importCSV'.
+     * @param mixed $option Optional argument passed to the command's run().
      */
-    public function __construct($class_name, $option = null) {
-        // Set environment variables
+    public function __construct(string $command, $option = null) {
+        // Resolve project paths from this file, not from the current working directory
+        Path::setBasePath(__DIR__);
+
         $dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
         $dotenv->load();
 
-        // Set properties
-        $this->class_name = $class_name;
-        $this->option     = $option;
+        $this->command = strtolower($command);
+        $this->option  = $option;
     }
 
     /**
-     * Autoloads the specified class and executes its run method.
+     * Run the command.
      *
-     * @throws LogicException If the class cannot be loaded.
+     * @return void
      */
-    public function autoload(){
+    public function run(): void {
         try {
-            include './aura/utils/commands/' . ucfirst($this->class_name) . '.php';
-
-            if (class_exists($this->class_name)) {
-                $instance = new $this->class_name();
-
-                if ($this->option !== null) {
-                    $instance->run($this->option);
-                } else {
-                    $instance->run();
-                }
-
-            } else {
-                throw new LogicException("Unable to load class: $this->class_name");
+            $className = self::COMMANDS[$this->command] ?? null;
+            if ($className === null) {
+                throw new LogicException(
+                    "Unknown command: {$this->command}. Available: " . implode(', ', array_keys(self::COMMANDS))
+                );
             }
 
+            $instance = new $className();
+            $this->option !== null ? $instance->run($this->option) : $instance->run();
+
         } catch (Exception $e) {
-            print($e->getMessage());
+            print($e->getMessage() . PHP_EOL);
+            exit(1);
         }
     }
 }
 
-$ghost = new Ghost($argv[1], $argv[2] ?? null);
-$ghost->autoload();
+if (!isset($argv[1])) {
+    print("Usage: php ghost <command> [option]" . PHP_EOL);
+    exit(1);
+}
+
+(new Ghost($argv[1], $argv[2] ?? null))->run();

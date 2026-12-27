@@ -1,7 +1,28 @@
+# Never list directory contents
+Options -Indexes
+
+# Static files in public/ do not pass through PHP, so set nosniff here too (needs mod_headers)
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>
+
+# Deny dotfiles (.env, .git, .htaccess ...) even when mod_rewrite is unavailable
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
 <IfModule mod_rewrite.c>
 DirectoryIndex index.php
 RewriteEngine on
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^(.*)$ index.php/$1 [L]
+
+# Only the front controller and public/ may be served directly
+RewriteRule ^(index\.php(/.*)?|public/.+)$ - [END]
+
+# Any other existing file or directory (logs/, storage/, vendor/, composer.json ...) is forbidden
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^.+$ - [F,END]
+
+# Everything else goes to the front controller
+RewriteRule ^(.*)$ index.php/$1 [END]
 </IfModule>

@@ -3,10 +3,10 @@
 namespace tests\Controllers;
 
 use PHPUnit\Framework\TestCase;
-use app\aura\Lang;
+use ghostphp\aura\Lang;
 use app\controllers\UserController;
 use app\services\UserService;
-use app\aura\utils\Mail;
+use ghostphp\aura\utils\Mail;
 use app\requests\UserRequest;
 use app\requests\MailRequest;
 use app\requests\FileRequest;
@@ -205,19 +205,73 @@ class UserControllerTest extends TestCase {
      * Tests user sign-out.
      */
     public function testSignout(): void {
+        $_SESSION['csrf_token']['signout'] = 'token';
+        $_POST['csrf_token'] = 'token';
+
         $this->UserService
             ->expects($this->once())
             ->method('signout');
 
         $this->controller->signout();
+    }
 
-        $this->assertTrue(true);
+    /**
+     * Tests that sign-out is rejected without a valid CSRF token.
+     */
+    public function testSignoutInvalidToken(): void {
+        $_SESSION['csrf_token']['signout'] = 'token';
+        $_POST['csrf_token'] = 'wrong';
+
+        $this->UserService
+            ->expects($this->never())
+            ->method('signout');
+
+        $this->controller->signout();
+    }
+
+    /**
+     * Sign in and set a valid CSRF token for the given form.
+     */
+    private function signInWithToken(string $form_name): void {
+        $_SESSION['signin_user'] = ['name' => 'test user', 'email' => 'me@example.com'];
+        $_SESSION['csrf_token'][$form_name] = 'token';
+        $_POST['csrf_token'] = 'token';
+
+        $this->UserService
+            ->method('checkSign')
+            ->willReturn(true);
+    }
+
+    /**
+     * Tests that guests cannot upload files.
+     */
+    public function testUploadRequiresSignin(): void {
+        $_SESSION['csrf_token']['upload'] = 'token';
+        $_POST['csrf_token'] = 'token';
+
+        $this->UserService->method('checkSign')->willReturn(false);
+        $this->UserService->expects($this->never())->method('upload');
+
+        $this->controller->upload($this->createMock(FileRequest::class));
+    }
+
+    /**
+     * Tests that uploads are rejected without a valid CSRF token.
+     */
+    public function testUploadInvalidToken(): void {
+        $this->signInWithToken('upload');
+        $_POST['csrf_token'] = 'wrong';
+
+        $this->UserService->expects($this->never())->method('upload');
+
+        $this->controller->upload($this->createMock(FileRequest::class));
     }
 
     /**
      * Tests file upload.
      */
     public function testUpload(): void {
+        $this->signInWithToken('upload');
         $request = $this->createMock(FileRequest::class);
 
         $this->UserService
@@ -237,6 +291,7 @@ class UserControllerTest extends TestCase {
      * Tests that failed uploads are reported as error messages.
      */
     public function testUploadFailureSetsErrors(): void {
+        $this->signInWithToken('upload');
         $request = $this->createMock(FileRequest::class);
 
         $this->UserService
@@ -258,22 +313,49 @@ class UserControllerTest extends TestCase {
      * Tests sending an email.
      */
     public function testMail(): void {
+        $this->signInWithToken('mail');
         $request = $this->createMock(MailRequest::class);
 
+        // A recipient sent with the form must be ignored
         $request->method('all')
             ->willReturn([
-                'message' => 'test'
+                'comment' => 'test',
+                'mail'    => 'someone-else@example.com',
             ]);
 
         $this->mail
             ->expects($this->once())
             ->method('sendMail')
             ->with([
-                'message' => 'test'
+                'comment' => 'test',
+                'mail'    => 'me@example.com',
             ]);
 
         $this->controller->mail($request);
+    }
 
-        $this->assertTrue(true);
+    /**
+     * Tests that guests cannot send mail.
+     */
+    public function testMailRequiresSignin(): void {
+        $_SESSION['csrf_token']['mail'] = 'token';
+        $_POST['csrf_token'] = 'token';
+
+        $this->UserService->method('checkSign')->willReturn(false);
+        $this->mail->expects($this->never())->method('sendMail');
+
+        $this->controller->mail($this->createMock(MailRequest::class));
+    }
+
+    /**
+     * Tests that mail is rejected without a valid CSRF token.
+     */
+    public function testMailInvalidToken(): void {
+        $this->signInWithToken('mail');
+        $_POST['csrf_token'] = 'wrong';
+
+        $this->mail->expects($this->never())->method('sendMail');
+
+        $this->controller->mail($this->createMock(MailRequest::class));
     }
 }

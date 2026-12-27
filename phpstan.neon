@@ -3,3 +3,11 @@ parameters:
 
     paths:
         - .
+
+    # vendor/ghostphp/aura is a junction to ./aura; exclude vendor so aura is not analysed twice
+    excludePaths:
+        - vendor
+
+    # The app\aura aliases are created at runtime; load them so CompatTest can be analysed
+    bootstrapFiles:
+        - aura/compat.php

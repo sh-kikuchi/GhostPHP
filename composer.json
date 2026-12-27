@@ -19,11 +19,21 @@
         "framework",
         "ghost"
     ],
+    "repositories": [
+        {
+            "type": "path",
+            "url": "./aura",
+            "options": {
+                "symlink": true,
+                "versions": { "ghostphp/aura": "4.8.x-dev" }
+            }
+        }
+    ],
     "require": {
         "php": "^8.4",
+        "ghostphp/aura": "*@dev",
         "guzzlehttp/guzzle": "^7.8",
-        "vlucas/phpdotenv": "^5.6",
-        "phpmailer/phpmailer": "^7.0"
+        "vlucas/phpdotenv": "^5.6"
     },
     "require-dev": {
         "phpunit/phpunit": "^10.5",

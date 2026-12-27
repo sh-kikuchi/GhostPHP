@@ -2,11 +2,11 @@
 
 namespace app\controllers;
 
-use app\aura\Controller;
-use app\aura\Lang;
-use app\aura\Template;
-use app\aura\https\Redirect;
-use app\aura\utils\Mail;
+use ghostphp\aura\Controller;
+use ghostphp\aura\Lang;
+use ghostphp\aura\Template;
+use ghostphp\aura\https\Redirect;
+use ghostphp\aura\utils\Mail;
 use app\requests\FileRequest;
 use app\requests\UserRequest;
 use app\requests\MailRequest;
@@ -170,6 +170,12 @@ class UserController extends Controller
      * @return void
      */
     public function signout(): void {
+        // Without the token, another site could sign the user out
+        if (!$this->checkToken('signout')) {
+            Redirect::to('index');
+            return;
+        }
+
         $this->home_service->signout();
         Redirect::to('index');
         return;
@@ -182,6 +188,16 @@ class UserController extends Controller
      * @return void
      */
     public function upload(FileRequest $file_request): void {
+        if (!$this->home_service->checkSign()) {
+            Redirect::to('signin');
+            return;
+        }
+
+        if (!$this->checkToken('upload')) {
+            Redirect::to('index');
+            return;
+        }
+
         $results = $this->home_service->upload($file_request);
 
         $errors = [];
@@ -206,6 +222,21 @@ class UserController extends Controller
      * @return void
      */
     public function mail(MailRequest $mail_request): void {
-        $this->mail->sendMail($mail_request->all());
+        if (!$this->home_service->checkSign()) {
+            Redirect::to('signin');
+            return;
+        }
+
+        if (!$this->checkToken('mail')) {
+            Redirect::to('index');
+            return;
+        }
+
+        // Send only to the signed-in user's own address, never to an address taken from the form,
+        // so the form cannot be used to send mail to arbitrary people
+        $data = $mail_request->all();
+        $data['mail'] = $_SESSION['signin_user']['email'] ?? '';
+
+        $this->mail->sendMail($data);
     }
 }

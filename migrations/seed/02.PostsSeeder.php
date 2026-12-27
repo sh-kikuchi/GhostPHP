@@ -1,9 +1,7 @@
 <?php
 
-require 'vendor/autoload.php'; // Composer autoloader
-
 use GuzzleHttp\Client;
-use app\aura\database\DataBaseConnect;
+use ghostphp\aura\database\DataBaseConnect;
 
 /**
  * Class PostsSeeder

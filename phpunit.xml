@@ -5,8 +5,11 @@
          failOnRisky="true">
 
     <testsuites>
-        <testsuite name="controllers">
+        <testsuite name="app">
             <directory>tests</directory>
+        </testsuite>
+        <testsuite name="aura">
+            <directory>aura/tests</directory>
         </testsuite>
     </testsuites>
 

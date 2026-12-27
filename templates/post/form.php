@@ -26,7 +26,6 @@
         >
 
             <input type="hidden" name="csrf_token" value="<?= h($csrf ?? '') ?>">
-            <input type="hidden" name="user_id" value="<?= h($signin_user['id'] ?? '') ?>">
 
             <?php if (!empty($post)) : ?>
                 <input type="hidden" name="_method" value="PUT">
