@@ -1,11 +1,11 @@
 <?php
 
-namespace app\aura\utils;
+namespace ghostphp\aura\utils;
 
 // Import PHPMailer classes
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
-use app\aura\Logger;
+use ghostphp\aura\Logger;
 
 class Mail {
 

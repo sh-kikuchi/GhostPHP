@@ -1,7 +1,7 @@
 <?php
-namespace app\aura\https;
+namespace ghostphp\aura\https;
 
-use app\aura\Lang;
+use ghostphp\aura\Lang;
 
 /**
  * Class Validator

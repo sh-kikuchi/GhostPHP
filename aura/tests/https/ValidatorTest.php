@@ -1,7 +1,7 @@
 <?php
 
 use PHPUnit\Framework\TestCase;
-use app\aura\https\Validator;
+use ghostphp\aura\https\Validator;
 
 class ValidatorTest extends TestCase
 {

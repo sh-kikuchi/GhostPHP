@@ -13,7 +13,7 @@ if (!function_exists('route')) {
      * echo route('posts/show'); // Outputs something like '/myapp/posts/show'
      */
     function route($target_route){
-      $url = \app\aura\https\HttpRequest::basePath() . '/' . $target_route;
+      $url = \ghostphp\aura\https\HttpRequest::basePath() . '/' . $target_route;
       return $url;
     }
 }

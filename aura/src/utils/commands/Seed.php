@@ -1,8 +1,8 @@
 <?php
 
-namespace app\aura\utils\commands;
+namespace ghostphp\aura\utils\commands;
 
-use app\aura\Path;
+use ghostphp\aura\Path;
 use PDOException;
 
 /**

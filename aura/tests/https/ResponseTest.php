@@ -3,7 +3,7 @@
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
-use app\aura\https\Response;
+use ghostphp\aura\https\Response;
 
 class ResponseTest extends TestCase
 {

@@ -1,7 +1,7 @@
 <?php
 
 use PHPUnit\Framework\TestCase;
-use app\aura\utils\File;
+use ghostphp\aura\utils\File;
 
 class FileTest extends TestCase
 {

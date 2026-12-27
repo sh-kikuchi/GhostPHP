@@ -1,5 +1,5 @@
 <?php
-namespace app\aura\utils;
+namespace ghostphp\aura\utils;
 
 /**
  * Class Session

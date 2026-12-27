@@ -1,6 +1,6 @@
 <?php
 
-namespace app\aura\lang;
+namespace ghostphp\aura\lang;
 
 /**
  * Class MessagesJa

@@ -1,7 +1,7 @@
 <?php
 
 use PHPUnit\Framework\TestCase;
-use app\aura\Controller;
+use ghostphp\aura\Controller;
 
 class ControllerTest extends TestCase
 {

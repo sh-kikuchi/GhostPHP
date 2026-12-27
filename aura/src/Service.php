@@ -1,10 +1,10 @@
 <?php
 
-namespace app\aura;
+namespace ghostphp\aura;
 
-use app\aura\Template;
-use app\aura\Repository;
-use app\aura\utils\Session;
+use ghostphp\aura\Template;
+use ghostphp\aura\Repository;
+use ghostphp\aura\utils\Session;
 
 /**
  * Class Service

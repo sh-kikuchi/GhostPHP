@@ -1,8 +1,8 @@
 <?php
 
-namespace app\aura\utils;
+namespace ghostphp\aura\utils;
 
-use app\aura\Path;
+use ghostphp\aura\Path;
 
 class File {
     /**

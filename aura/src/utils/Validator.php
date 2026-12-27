@@ -1,12 +1,12 @@
 <?php
-namespace app\aura\utils;
+namespace ghostphp\aura\utils;
 
 /**
  * Class Validator
  * 
  * This class provides various validation methods for validating input data.
  *
- * @deprecated Moved to app\aura\https\Validator. This class will be removed in the next major version (v5.0).
+ * @deprecated Moved to ghostphp\aura\https\Validator. This class will be removed in the next major version (v5.0).
  */
 class Validator {
     private $errors = [];

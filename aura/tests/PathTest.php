@@ -1,6 +1,6 @@
 <?php
 
-use app\aura\Path;
+use ghostphp\aura\Path;
 use PHPUnit\Framework\TestCase;
 
 class PathTest extends TestCase {

@@ -1,6 +1,6 @@
 <?php
 
-namespace app\aura\database;
+namespace ghostphp\aura\database;
 
 use PDO;
 
