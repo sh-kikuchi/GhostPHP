@@ -1,7 +1,7 @@
 <?php
 
 use PHPUnit\Framework\TestCase;
-use app\aura\Lang;
+use ghostphp\aura\Lang;
 
 class LangTest extends TestCase
 {

@@ -1,10 +1,10 @@
 <?php
 
-namespace app\aura;
+namespace ghostphp\aura;
 
 use PDO;
-use app\aura\database\DataBaseConnect;
-use app\aura\database\QueryBuilder;
+use ghostphp\aura\database\DataBaseConnect;
+use ghostphp\aura\database\QueryBuilder;
 
 /**
  * Class Repository

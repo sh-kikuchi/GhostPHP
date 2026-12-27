@@ -1,9 +1,9 @@
 <?php
 
-namespace app\aura\utils\commands;
+namespace ghostphp\aura\utils\commands;
 
-use app\aura\Path;
-use app\aura\database\DataBaseConnect;
+use ghostphp\aura\Path;
+use ghostphp\aura\database\DataBaseConnect;
 use PDO;
 use PDOException;
 

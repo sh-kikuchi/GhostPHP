@@ -1,10 +1,10 @@
 <?php
 
-namespace app\aura\database;
+namespace ghostphp\aura\database;
 
 use PDO;
 use PDOException;
-use app\aura\Logger;
+use ghostphp\aura\Logger;
 
 /**
  * Class DataBaseConnect

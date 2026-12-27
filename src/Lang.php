@@ -1,6 +1,6 @@
 <?php
 
-namespace app\aura;
+namespace ghostphp\aura;
 
 /**
  * Class Lang
@@ -9,7 +9,7 @@ namespace app\aura;
  * and returns locale-specific messages with :placeholder substitution.
  *
  * Messages are looked up in two catalogs and merged per key:
- *   1. the package defaults:  app\aura\lang\Messages<Locale>
+ *   1. the package defaults:  ghostphp\aura\lang\Messages<Locale>
  *   2. the application:       <catalog namespace>\Messages<Locale> (default: app\config)
  * The application's catalog wins, so an app only needs to list the keys it changes.
  *

@@ -1,7 +1,7 @@
 <?php
 
 use PHPUnit\Framework\TestCase;
-use app\aura\Template;
+use ghostphp\aura\Template;
 
 class TemplateTest extends TestCase
 {

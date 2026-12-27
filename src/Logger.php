@@ -1,6 +1,6 @@
 <?php
 
-namespace app\aura;
+namespace ghostphp\aura;
 
 use DateTime;
 use Exception;

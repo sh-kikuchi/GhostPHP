@@ -3,7 +3,7 @@
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
-use app\aura\utils\Session;
+use ghostphp\aura\utils\Session;
 
 class SessionTest extends TestCase
 {

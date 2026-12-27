@@ -1,6 +1,6 @@
 <?php
 
-namespace app\aura;
+namespace ghostphp\aura;
 
 /**
  * Class Path

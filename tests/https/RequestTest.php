@@ -1,8 +1,8 @@
 <?php
 
 use PHPUnit\Framework\TestCase;
-use app\aura\https\Request;
-use app\aura\https\Validator;
+use ghostphp\aura\https\Request;
+use ghostphp\aura\https\Validator;
 
 class RequestTest extends TestCase
 {

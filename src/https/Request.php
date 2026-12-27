@@ -1,8 +1,8 @@
 <?php
 
-namespace app\aura\https;
+namespace ghostphp\aura\https;
 
-use app\aura\https\Validator;
+use ghostphp\aura\https\Validator;
 
 /**
  * Class Request

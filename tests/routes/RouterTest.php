@@ -1,8 +1,8 @@
 <?php
 
 use PHPUnit\Framework\TestCase;
-use app\aura\https\HttpRequest;
-use app\aura\routes\Router;
+use ghostphp\aura\https\HttpRequest;
+use ghostphp\aura\routes\Router;
 
 class RouterTest extends TestCase
 {

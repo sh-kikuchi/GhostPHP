@@ -1,9 +1,9 @@
 <?php
 
-namespace app\aura\routes;
+namespace ghostphp\aura\routes;
 
-use app\aura\https\HttpRequest;
-use app\aura\utils\Session;
+use ghostphp\aura\https\HttpRequest;
+use ghostphp\aura\utils\Session;
 
 /**
  * Class Router

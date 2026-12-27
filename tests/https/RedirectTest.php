@@ -1,7 +1,7 @@
 <?php
 
 use PHPUnit\Framework\TestCase;
-use app\aura\https\Redirect;
+use ghostphp\aura\https\Redirect;
 
 class RedirectTest extends TestCase
 {

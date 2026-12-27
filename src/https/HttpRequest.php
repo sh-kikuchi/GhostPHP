@@ -1,6 +1,6 @@
 <?php
 
-namespace app\aura\https;
+namespace ghostphp\aura\https;
 
 /**
  * Class HttpRequest

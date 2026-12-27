@@ -1,9 +1,9 @@
 <?php
-namespace app\aura;
+namespace ghostphp\aura;
 
-use app\aura\https\Redirect;
-use app\aura\https\HttpRequest;
-use app\aura\https\Validator;
+use ghostphp\aura\https\Redirect;
+use ghostphp\aura\https\HttpRequest;
+use ghostphp\aura\https\Validator;
 
 /**
  * Class Controller

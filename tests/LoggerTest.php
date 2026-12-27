@@ -1,6 +1,6 @@
 <?php
 
-use app\aura\Logger;
+use ghostphp\aura\Logger;
 use PHPUnit\Framework\TestCase;
 
 class LoggerTest extends TestCase {

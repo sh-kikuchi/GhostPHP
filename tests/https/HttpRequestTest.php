@@ -1,7 +1,7 @@
 <?php
 
 use PHPUnit\Framework\TestCase;
-use app\aura\https\HttpRequest;
+use ghostphp\aura\https\HttpRequest;
 
 class HttpRequestTest extends TestCase
 {
