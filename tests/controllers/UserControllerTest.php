@@ -3,10 +3,10 @@
 namespace tests\Controllers;
 
 use PHPUnit\Framework\TestCase;
-use app\aura\Lang;
+use ghostphp\aura\Lang;
 use app\controllers\UserController;
 use app\services\UserService;
-use app\aura\utils\Mail;
+use ghostphp\aura\utils\Mail;
 use app\requests\UserRequest;
 use app\requests\MailRequest;
 use app\requests\FileRequest;

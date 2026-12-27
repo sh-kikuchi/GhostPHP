@@ -2,11 +2,11 @@
 
 namespace app\controllers;
 
-use app\aura\Controller;
-use app\aura\Lang;
-use app\aura\Template;
-use app\aura\https\Redirect;
-use app\aura\utils\Mail;
+use ghostphp\aura\Controller;
+use ghostphp\aura\Lang;
+use ghostphp\aura\Template;
+use ghostphp\aura\https\Redirect;
+use ghostphp\aura\utils\Mail;
 use app\requests\FileRequest;
 use app\requests\UserRequest;
 use app\requests\MailRequest;

@@ -2,9 +2,9 @@
 
 namespace app\controllers;
 
-use app\aura\Controller;
-use app\aura\Template;
-use app\aura\https\Redirect;
+use ghostphp\aura\Controller;
+use ghostphp\aura\Template;
+use ghostphp\aura\https\Redirect;
 use app\services\UserService;
 use app\services\PostService;
 use app\requests\PostRequest;
