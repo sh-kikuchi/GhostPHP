@@ -12,7 +12,7 @@
             "dist": {
                 "type": "path",
                 "url": "./aura",
-                "reference": "ed680c4bfb0e88beb4229e50586fd973ad11b06e"
+                "reference": "715790071417cbb309cd61b5e29cf0824df08903"
             },
             "require": {
                 "ext-fileinfo": "*",
@@ -44,7 +44,7 @@
                 }
             ],
             "description": "The core of GhostPHP, a lightweight PHP framework.",
-            "homepage": "https://github.com/ghostphp/aura",
+            "homepage": "https://github.com/sh-kikuchi/ghostphp-aura",
             "keywords": [
                 "framework",
                 "ghostphp"
