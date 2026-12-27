@@ -3,9 +3,9 @@
 namespace app\repositories;
 
 use PDO;
-use app\aura\Repository;
+use ghostphp\aura\Repository;
 use app\entities\UserEntity as User;
-use app\aura\https\Redirect;
+use ghostphp\aura\https\Redirect;
 
 require_once 'interfaces/repositories/IUserRepository.php';
 

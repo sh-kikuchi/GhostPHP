@@ -3,9 +3,9 @@
 use PHPUnit\Framework\TestCase;
 use app\services\UserService;
 use app\repositories\UserRepository;
-use app\aura\utils\File;
-use app\aura\utils\Session;
-use app\aura\utils\Mail;
+use ghostphp\aura\utils\File;
+use ghostphp\aura\utils\Session;
+use ghostphp\aura\utils\Mail;
 use app\requests\UserRequest;
 use app\requests\FileRequest;
 

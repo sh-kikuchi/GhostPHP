@@ -1,7 +1,7 @@
 <?php
 
 use GuzzleHttp\Client;
-use app\aura\database\DataBaseConnect;
+use ghostphp\aura\database\DataBaseConnect;
 
 /**
  * Class UsersSeeder

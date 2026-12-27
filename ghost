@@ -2,7 +2,7 @@
 
 require_once __DIR__ . '/vendor/autoload.php';
 
-use app\aura\Path;
+use ghostphp\aura\Path;
 
 /**
  * Class Ghost
@@ -15,10 +15,10 @@ class Ghost {
      * Only these classes can be run from the command line.
      */
     private const COMMANDS = [
-        'migrate'   => \app\aura\utils\commands\Migrate::class,
-        'seed'      => \app\aura\utils\commands\Seed::class,
-        'importcsv' => \app\aura\utils\commands\ImportCSV::class,
-        'exportcsv' => \app\aura\utils\commands\ExportCSV::class,
+        'migrate'   => \ghostphp\aura\utils\commands\Migrate::class,
+        'seed'      => \ghostphp\aura\utils\commands\Seed::class,
+        'importcsv' => \ghostphp\aura\utils\commands\ImportCSV::class,
+        'exportcsv' => \ghostphp\aura\utils\commands\ExportCSV::class,
     ];
 
     protected string $command;

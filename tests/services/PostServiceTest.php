@@ -3,8 +3,8 @@
 
 use PHPUnit\Framework\TestCase;
 use app\services\PostService;
-use app\aura\Logger;
-use app\aura\utils\Session;
+use ghostphp\aura\Logger;
+use ghostphp\aura\utils\Session;
 use app\repositories\PostRepository;
 use app\repositories\UserRepository;
 use app\requests\PostRequest;

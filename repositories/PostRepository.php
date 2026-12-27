@@ -3,7 +3,7 @@
 namespace app\repositories;
 
 use PDO;
-use app\aura\Repository;
+use ghostphp\aura\Repository;
 use app\entities\PostEntity as Post;
 
 require_once 'interfaces/repositories/IPostRepository.php';

@@ -2,10 +2,10 @@
 
 namespace app\services;
 
-use app\aura\Service;
-use app\aura\utils\File;
-use app\aura\utils\Mail;
-use app\aura\utils\Session;
+use ghostphp\aura\Service;
+use ghostphp\aura\utils\File;
+use ghostphp\aura\utils\Mail;
+use ghostphp\aura\utils\Session;
 use app\entities\UserEntity as User;
 use app\repositories\UserRepository;
 use app\requests\UserRequest;

@@ -1,9 +1,9 @@
 <?php
 
-use app\aura\AutoloadManager;
-use app\aura\Path;
-use app\aura\Template;
-use app\aura\https\Redirect;
+use ghostphp\aura\AutoloadManager;
+use ghostphp\aura\Path;
+use ghostphp\aura\Template;
+use ghostphp\aura\https\Redirect;
 
 /**
  * Application Bootstrap
@@ -21,11 +21,13 @@ use app\aura\https\Redirect;
  * 1. Set the project root for aura (logs, storage and migrations are resolved from it)
  * 2. Instantiate the AutoloadManager
  * 3. Load environment variables from .env
- * 4. Register directories (utils, interfaces, config) for autoloading
+ * 4. Register directories (interfaces, config) for autoloading
  * 5. Activate the autoloader
  * 6. Set the template base paths (absolute, so rendering does not depend on the working directory)
  *
  * Notes:
+ * - aura is the ghostphp/aura package; Composer loads its classes and helper
+ *   functions (h, route, csrf_token, paginate, date helpers)
  * - The .env file must be located at the project root
  * - Directories should be registered using absolute paths
  * - This file is intended to run at application startup
@@ -42,7 +44,6 @@ $dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
 $dotenv->load();
 
 // Register directories for autoloading
-$autoloader->registerDir(__DIR__ . '/aura/utils/functions');
 $autoloader->registerDir(__DIR__ . '/interfaces/repositories');
 $autoloader->registerDir(__DIR__ . '/config');
 

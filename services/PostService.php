@@ -2,9 +2,9 @@
 
 namespace app\services;
 
-use app\aura\Service;
-use app\aura\Logger;
-use app\aura\utils\Session;
+use ghostphp\aura\Service;
+use ghostphp\aura\Logger;
+use ghostphp\aura\utils\Session;
 use app\requests\PostRequest;
 use app\entities\PostEntity as Post;
 use app\repositories\PostRepository;
