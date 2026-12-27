@@ -23,7 +23,10 @@
         {
             "type": "path",
             "url": "./aura",
-            "options": { "symlink": true }
+            "options": {
+                "symlink": true,
+                "versions": { "ghostphp/aura": "4.8.x-dev" }
+            }
         }
     ],
     "require": {

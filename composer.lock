@@ -4,15 +4,15 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3c83f008647c4454192b1280efc154a4",
+    "content-hash": "f6419d6f4b21e0093cd6388a722c0f00",
     "packages": [
         {
             "name": "ghostphp/aura",
-            "version": "dev-feat_aura",
+            "version": "4.8.x-dev",
             "dist": {
                 "type": "path",
                 "url": "./aura",
-                "reference": "dce5e8069e6cde8a8f7649914ee37a72b55d98b7"
+                "reference": "ed680c4bfb0e88beb4229e50586fd973ad11b06e"
             },
             "require": {
                 "ext-fileinfo": "*",
