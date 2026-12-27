@@ -4,8 +4,56 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "27c394e8feae5dcfa43c9fd8d9746fb8",
+    "content-hash": "3c83f008647c4454192b1280efc154a4",
     "packages": [
+        {
+            "name": "ghostphp/aura",
+            "version": "dev-feat_aura",
+            "dist": {
+                "type": "path",
+                "url": "./aura",
+                "reference": "dce5e8069e6cde8a8f7649914ee37a72b55d98b7"
+            },
+            "require": {
+                "ext-fileinfo": "*",
+                "ext-mbstring": "*",
+                "ext-pdo": "*",
+                "php": "^8.4",
+                "phpmailer/phpmailer": "^7.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "ghostphp\\aura\\": "src/"
+                },
+                "files": [
+                    "src/utils/functions/csrf.php",
+                    "src/utils/functions/date.php",
+                    "src/utils/functions/htmlspecialchars.php",
+                    "src/utils/functions/pagination.php",
+                    "src/utils/functions/route.php"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Re:vue",
+                    "homepage": "https://sh-revue.net/"
+                }
+            ],
+            "description": "The core of GhostPHP, a lightweight PHP framework.",
+            "homepage": "https://github.com/ghostphp/aura",
+            "keywords": [
+                "framework",
+                "ghostphp"
+            ],
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
         {
             "name": "graham-campbell/result-type",
             "version": "v1.2.0",
@@ -2888,7 +2936,9 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "ghostphp/aura": 20
+    },
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {

@@ -3,3 +3,7 @@ parameters:
 
     paths:
         - .
+
+    # vendor/ghostphp/aura is a junction to ./aura; exclude vendor so aura is not analysed twice
+    excludePaths:
+        - vendor
