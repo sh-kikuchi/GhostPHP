@@ -4,7 +4,7 @@
     "type": "library",
     "license": "MIT",
     "keywords": ["framework", "ghostphp"],
-    "homepage": "https://github.com/ghostphp/aura",
+    "homepage": "https://github.com/sh-kikuchi/ghostphp-aura",
     "authors": [
         {
             "name": "Re:vue",
